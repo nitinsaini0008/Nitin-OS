@@ -36,6 +36,7 @@ ExecStart=/usr/local/bin/smoke
 [Install]
 WantedBy=multi-user.target
 UNIT
+chroot "$r" systemctl mask serial-getty@ttyS0.service
 chroot "$r" systemctl enable nitin-test.service
 chroot "$r" update-initramfs -u -k all
 chroot "$r" apt-get clean
