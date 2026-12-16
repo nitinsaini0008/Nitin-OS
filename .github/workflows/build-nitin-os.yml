@@ -16,7 +16,8 @@ jobs:
       - run: docker run -e VERSION=v${{ github.run_number }} --privileged --rm -v "$PWD:/src" -w /src debian:trixie bash build.sh
       - run: |
           sudo apt-get update
-          sudo apt-get install -y qemu-system-x86
+          sudo apt-get install -y acl qemu-system-x86
+          if [ -e /dev/kvm ]; then sudo setfacl -m "u:$USER:rw" /dev/kvm; fi
           bash test.sh
           bash package.sh
       - uses: actions/upload-artifact@v6

@@ -47,9 +47,11 @@ cp "$r"/boot/vmlinuz-* iso/live/vmlinuz
 cp "$r"/boot/initrd.img-* iso/live/initrd
 mksquashfs "$r" iso/live/filesystem.squashfs -comp zstd -noappend -no-progress
 cat > iso/boot/grub/grub.cfg <<'GRUB'
+serial --unit=0 --speed=115200
+terminal_output console serial
 set timeout=2
 menuentry "Nitin OS | Live amd64" {
- linux /live/vmlinuz boot=live console=ttyS0,115200 console=tty0
+ linux /live/vmlinuz boot=live console=tty0 console=ttyS0,115200
  initrd /live/initrd
 }
 GRUB
