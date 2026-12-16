@@ -20,7 +20,7 @@ echo 'nitin ALL=(ALL) NOPASSWD: ALL' > "$r/etc/sudoers.d/nitin"
 echo nitin-os > "$r/etc/hostname"
 echo '127.0.1.1 nitin-os' >> "$r/etc/hosts"
 echo 'Nitin OS | Nitin Saini | Run nitin-help to begin' > "$r/etc/motd"
-echo 'PRETTY_NAME="Nitin OS (Debian 13)"' >> "$r/etc/os-release"
+sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="Nitin OS (Debian 13)"/' "$r/etc/os-release"
 mkdir -p "$r/etc/systemd/system/getty@tty1.service.d"
 printf '[Service]\nExecStart=\nExecStart=-/sbin/agetty --autologin nitin --noclear %%I linux\n' > "$r/etc/systemd/system/getty@tty1.service.d/login.conf"
 echo "$VERSION" > "$r/etc/nitin-version"
@@ -30,12 +30,9 @@ install -m755 smoke "$r/usr/local/bin/smoke"
 cat > "$r/etc/systemd/system/nitin-test.service" <<'UNIT'
 [Unit]
 After=systemd-user-sessions.service
-ConditionVirtualization=qemu
 [Service]
 Type=oneshot
 ExecStart=/usr/local/bin/smoke
-StandardOutput=tty
-TTYPath=/dev/ttyS0
 [Install]
 WantedBy=multi-user.target
 UNIT

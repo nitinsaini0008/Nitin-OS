@@ -1,9 +1,11 @@
 #!/bin/bash
 set -eu
 grep -qx NITIN_CI /sys/class/dmi/id/product_name || exit 0
-exec 2>&1
+trap 'echo NITIN_TEST_FAILED' ERR
+exec >/dev/ttyS0 2>&1
 export PATH=/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-cd /tmp
+cd "$(mktemp -d)"
+chmod 755 .
 test "$(uname -m)" = x86_64
 test "$(nitin-help | wc -l)" = 17
 for name in $(nitin-help); do

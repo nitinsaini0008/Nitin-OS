@@ -22,7 +22,7 @@ case "$cmd" in
      curl -fsSL https://dl.google.com/linux/linux_signing_key.pub | sudo tee /usr/share/keyrings/google-chrome.asc >/dev/null
      echo 'deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome.asc] https://dl.google.com/linux/chrome/deb/ stable main' | sudo tee /etc/apt/sources.list.d/google-chrome.list
      sudo apt-get update
-     sudo apt-get install google-chrome-stable
+     sudo apt-get install -y --no-install-recommends google-chrome-stable
    elif [[ ${1:-} == --help ]]; then echo 'nitin-chrome install | nitin-chrome --dump-dom URL'
    else exec google-chrome-stable --headless "$@"; fi ;;
  nitin-tunnel) exec cloudflared "$@" ;;
@@ -34,7 +34,7 @@ case "$cmd" in
    (
      cd "$tmp"
      curl -fsSL "$base/SHA256SUMS" -o SHA256SUMS
-     grep -Ex '[a-f0-9]{64}  Nitin-OS.iso.part[0-9]{3}' SHA256SUMS > parts
+     grep -Ex '[a-f0-9]{64}  Nitin-OS[.]iso[.]part[0-9]{3}' SHA256SUMS > parts
      while read -r hash file; do
        curl -fsSL "$base/$file" -o "$file"
      done < parts

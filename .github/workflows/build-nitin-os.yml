@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - run: docker run -e VERSION=v${{ github.run_number }} --privileged --rm -v "$PWD:/src" -w /src debian:trixie bash build.sh
@@ -19,8 +19,35 @@ jobs:
           sudo apt-get install -y qemu-system-x86
           bash test.sh
           bash package.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: Nitin-OS
           path: dist/
           retention-days: 5
+      - run: bash test-update.sh
+  windows:
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: Nitin-OS
+      - shell: cmd
+        run: call Merge.bat
+      - shell: pwsh
+        run: |
+          if ((Get-FileHash Nitin-OS.iso).Hash -ne (Get-Content SHA256SUMS)[0].Substring(0,64)) { throw 'Wrong ISO' }
+  release:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: windows
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: Nitin-OS
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$GITHUB_RUN_NUMBER" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title "Nitin OS v$GITHUB_RUN_NUMBER" --notes "Download all parts, SHA256SUMS and Merge.bat together. Run Merge.bat on Windows. Live sessions use automatic local login with passwordless sudo." Nitin-OS.iso.part* SHA256SUMS Merge.bat
