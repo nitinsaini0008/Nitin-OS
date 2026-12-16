@@ -1,22 +1,26 @@
-name: Nitin OS Build Environment
+name: Nitin OS
 on:
   workflow_dispatch:
   push:
-    paths:
-      - '.github/workflows/build-nitin-os.yml'
+    branches: [main]
 permissions:
   contents: read
 jobs:
-  validate:
-    runs-on: ubuntu-latest
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
     steps:
-      - name: Install build dependencies
-        run: |
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker run --privileged --rm -v "$PWD:/src" -w /src debian:trixie bash build.sh
+      - run: |
           sudo apt-get update
-          sudo apt-get install -y live-build debootstrap xorriso squashfs-tools qemu-system-x86
-      - name: Verify tools
-        run: |
-          command -v lb
-          command -v debootstrap
-          command -v xorriso
-          command -v qemu-system-x86_64
+          sudo apt-get install -y qemu-system-x86
+          bash test.sh
+          bash package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nitin-OS
+          path: dist/
+          retention-days: 5
