@@ -56,3 +56,10 @@ menuentry "Nitin OS | Live amd64" {
 }
 GRUB
 grub-mkrescue -o Nitin-OS.iso iso
+
+# Exercise Google's installer only in a throwaway copy after packaging.
+mount -t proc proc "$r/proc"
+mount --rbind /dev "$r/dev"
+mount -t sysfs sysfs "$r/sys"
+chroot "$r" sudo -Hu nitin /usr/local/bin/nitin-chrome install
+chroot "$r" sudo -Hu nitin /usr/local/bin/nitin-chrome --version

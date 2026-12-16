@@ -3,7 +3,7 @@ set -eu
 accel=tcg
 cpu=max
 if [[ -w /dev/kvm ]]; then accel=kvm; cpu=host; fi
-qemu-system-x86_64 -accel "$accel" -cpu "$cpu" -m 2048 -smp 2 -display none -serial file:serial.log -nic none -no-reboot -smbios type=1,product=NITIN_CI -cdrom Nitin-OS.iso &
+qemu-system-x86_64 "$@" -accel "$accel" -cpu "$cpu" -m 2048 -smp 2 -display none -serial file:serial.log -nic none -no-reboot -smbios type=1,product=NITIN_CI -cdrom Nitin-OS.iso &
 pid=$!
 trap 'kill "$pid" || true; tail -100 serial.log' EXIT
 for i in {1..130}; do

@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    paths-ignore: [README.md]
 permissions:
   contents: read
 jobs:
@@ -16,9 +17,11 @@ jobs:
       - run: docker run -e VERSION=v${{ github.run_number }} --privileged --rm -v "$PWD:/src" -w /src debian:trixie bash build.sh
       - run: |
           sudo apt-get update
-          sudo apt-get install -y acl qemu-system-x86
+          sudo apt-get install -y acl ovmf qemu-system-x86
           if [ -e /dev/kvm ]; then sudo setfacl -m "u:$USER:rw" /dev/kvm; fi
           bash test.sh
+          cp /usr/share/OVMF/OVMF_VARS_4M.fd vars.fd
+          bash test.sh -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive if=pflash,format=raw,file=vars.fd
           bash package.sh
       - uses: actions/upload-artifact@v6
         with:
@@ -51,4 +54,4 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v$GITHUB_RUN_NUMBER" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title "Nitin OS v$GITHUB_RUN_NUMBER" --notes "Download all parts, SHA256SUMS and Merge.bat together. Run Merge.bat on Windows. Live sessions use automatic local login with passwordless sudo." Nitin-OS.iso.part* SHA256SUMS Merge.bat
+          gh release create "v$GITHUB_RUN_NUMBER" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease --title "Nitin OS v$GITHUB_RUN_NUMBER" --notes "Preview with provisional commands and on-demand headless Chrome. Download all parts, SHA256SUMS and Merge.bat together. Run Merge.bat on Windows. Live sessions use automatic local login with passwordless sudo." Nitin-OS.iso.part* SHA256SUMS Merge.bat
