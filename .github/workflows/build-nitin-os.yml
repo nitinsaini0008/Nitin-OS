@@ -19,4 +19,4 @@ jobs:
           command -v lb
           command -v debootstrap
           command -v xorriso
-          command -v qemu-system-x86
+          command -v qemu-system-x86_64
