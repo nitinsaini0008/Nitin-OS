@@ -1,0 +1,22 @@
+name: Nitin OS Build Environment
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build-nitin-os.yml'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y live-build debootstrap xorriso squashfs-tools qemu-system-x86
+      - name: Verify tools
+        run: |
+          command -v lb
+          command -v debootstrap
+          command -v xorriso
+          command -v qemu-system-x86
