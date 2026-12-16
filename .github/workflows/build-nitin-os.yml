@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: docker run --privileged --rm -v "$PWD:/src" -w /src debian:trixie bash build.sh
+      - run: docker run -e VERSION=v${{ github.run_number }} --privileged --rm -v "$PWD:/src" -w /src debian:trixie bash build.sh
       - run: |
           sudo apt-get update
           sudo apt-get install -y qemu-system-x86

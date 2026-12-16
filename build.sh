@@ -23,6 +23,7 @@ echo 'Nitin OS | Nitin Saini | Run nitin-help to begin' > "$r/etc/motd"
 echo 'PRETTY_NAME="Nitin OS (Debian 13)"' >> "$r/etc/os-release"
 mkdir -p "$r/etc/systemd/system/getty@tty1.service.d"
 printf '[Service]\nExecStart=\nExecStart=-/sbin/agetty --autologin nitin --noclear %%I linux\n' > "$r/etc/systemd/system/getty@tty1.service.d/login.conf"
+echo "$VERSION" > "$r/etc/nitin-version"
 install -m755 nitin "$r/usr/local/bin/nitin"
 for name in $(bash nitin help); do ln -s nitin "$r/usr/local/bin/$name"; done
 install -m755 smoke "$r/usr/local/bin/smoke"
