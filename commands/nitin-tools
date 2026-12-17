@@ -1,5 +1,5 @@
 #!/bin/bash
-for tool in nmap tcpdump traceroute whois nc ufw lynis clamscan yara cryptsetup gpg dig cloudflared google-chrome-stable python3 curl wget; do
+for tool in nmap msfconsole sqlmap hydra john hashcat aircrack-ng nikto gobuster tshark searchsploit enum4linux smbclient dnsenum whatweb wafw00f netexec responder tcpdump traceroute whois nc ufw lynis clamscan yara cryptsetup gpg dig cloudflared google-chrome-stable python3 curl wget git vim; do
   if command -v "$tool" >/dev/null 2>&1; then
     echo "$tool [installed]"
   else

@@ -21,9 +21,13 @@ curl -fsSL https://pkg.cloudflare.com/cloudflare-main.gpg -o "$r/usr/share/keyri
 echo 'deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main' > "$r/etc/apt/sources.list.d/cloudflared.list"
 curl -fsSL https://dl.google.com/linux/linux_signing_key.pub -o "$r/usr/share/keyrings/google-chrome.asc"
 echo 'deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome.asc] https://dl.google.com/linux/chrome/deb/ stable main' > "$r/etc/apt/sources.list.d/google-chrome.list"
+curl -fsSL https://archive.kali.org/archive-keyring.gpg -o "$r/usr/share/keyrings/kali-archive-keyring.gpg"
+echo 'deb [signed-by=/usr/share/keyrings/kali-archive-keyring.gpg] https://http.kali.org/kali kali-rolling main contrib non-free non-free-firmware' > "$r/etc/apt/sources.list.d/kali.list"
+printf 'Package: *\nPin: release o=Kali\nPin-Priority: 50\n' > "$r/etc/apt/preferences.d/kali"
 chroot "$r" apt-get update
-chroot "$r" apt-get install -y --no-install-recommends linux-image-amd64 live-boot live-boot-initramfs-tools systemd-sysv dbus sudo locales network-manager iproute2 iputils-ping procps util-linux less nano curl wget ca-certificates openssl ufw lynis clamav yara cryptsetup gnupg google-chrome-stable dnsutils cloudflared pciutils python3 file kmod nmap tcpdump traceroute whois netcat-openbsd
-chroot "$r" useradd -m -s /bin/bash -G sudo nitin
+chroot "$r" apt-get install -y --no-install-recommends linux-image-amd64 live-boot live-boot-initramfs-tools systemd-sysv dbus sudo locales network-manager iproute2 iputils-ping procps util-linux less nano curl wget ca-certificates openssl ufw lynis clamav yara cryptsetup gnupg google-chrome-stable dnsutils cloudflared pciutils python3 file kmod nmap tcpdump traceroute whois netcat-openbsd git vim zsh zsh-syntax-highlighting zsh-autosuggestions figlet
+chroot "$r" apt-get install -y --no-install-recommends metasploit-framework sqlmap hydra john hashcat aircrack-ng nikto gobuster tshark seclists wordlists exploitdb enum4linux smbclient dnsenum whatweb wafw00f impacket-scripts netexec responder
+chroot "$r" useradd -m -s /bin/zsh -G sudo nitin
 echo 'nitin ALL=(ALL) NOPASSWD: ALL' > "$r/etc/sudoers.d/nitin"
 echo nitin-os > "$r/etc/hostname"
 printf '127.0.0.1 localhost\n127.0.1.1 nitin-os\n' > "$r/etc/hosts"
@@ -35,6 +39,25 @@ ID_LIKE=debian
 EOF
 cat VERSION > "$r/etc/nitin-version"
 printf '\nWelcome to Nitin OS by Nitin Saini\nRun nitin-help to see commands.\n\n' > "$r/etc/motd"
+cat > "$r/home/nitin/.zshrc" <<'ZSHRC'
+# Nitin OS terminal - Kali style
+autoload -U colors && colors
+PROMPT='%F{green}┌──(%F{blue}%n㉿%m%F{green})-[%F{white}%~%F{green}]'$'\n''%F{green}└─%F{blue}$%f '
+RPROMPT='%F{yellow}[%*]%f'
+HISTFILE=~/.zsh_history
+HISTSIZE=5000
+SAVEHIST=5000
+setopt HIST_IGNORE_DUPS SHARE_HISTORY
+alias ll='ls -la --color=auto'
+alias ls='ls --color=auto'
+alias grep='grep --color=auto'
+source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh 2>/dev/null
+source /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh 2>/dev/null
+figlet "Nitin OS" 2>/dev/null
+echo "Welcome to Nitin OS by Nitin Saini"
+echo "Run nitin-help to see commands."
+ZSHRC
+chroot "$r" chown nitin:nitin /home/nitin/.zshrc
 install -m 755 commands/nitin-* "$r/usr/local/bin/"
 install -m 755 install.sh "$r/usr/local/bin/nitin-install"
 install -m 755 smoke "$r/usr/local/bin/nitin-smoke"
