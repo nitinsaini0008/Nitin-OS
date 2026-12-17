@@ -37,4 +37,13 @@ for i in $(seq 1 30); do
 done
 test "$gui" = 1
 echo NITIN_GUI_OK
+# Everything a Kali desktop must have.
+for cmd in nmap msfconsole sqlmap hydra john hashcat aircrack-ng nikto gobuster tshark wireshark burpsuite google-chrome-stable cloudflared xfce4-terminal thunar mousepad firefox; do
+  command -v "$cmd" >/dev/null || { echo "MISSING $cmd"; exit 1; }
+done
+test -f /usr/share/backgrounds/nitin-os.png
+test -f /home/nitin/Desktop/nitin-help.desktop
+test -f /home/nitin/Desktop/google-chrome.desktop
+id nitin >/dev/null
+echo NITIN_ALL_OK
 echo NITIN_BOOT_OK

@@ -29,6 +29,7 @@ chroot "$r" apt-get install -y --no-install-recommends linux-image-amd64 live-bo
 chroot "$r" apt-get install -y --no-install-recommends google-chrome-stable cloudflared kdeconnect ffmpeg burpsuite wireshark gimp code-oss zsh-syntax-highlighting zsh-autosuggestions figlet
 chroot "$r" useradd -m -s /bin/zsh -G sudo,audio,video,plugdev,netdev nitin || true
 echo 'nitin ALL=(ALL) NOPASSWD: ALL' > "$r/etc/sudoers.d/nitin"
+echo 'nitin:nitin' | chroot "$r" chpasswd
 echo nitin-os > "$r/etc/hostname"
 printf '127.0.0.1 localhost\n127.0.1.1 nitin-os\n' > "$r/etc/hosts"
 cp VERSION "$r/etc/nitin-version"
@@ -40,9 +41,8 @@ mkdir -p "$r/usr/share/backgrounds" "$r/etc/lightdm/lightdm.conf.d" "$r/home/nit
 python3 generate-wallpaper.py "$r/usr/share/backgrounds/nitin-os.png"
 cat > "$r/etc/lightdm/lightdm.conf.d/nitin-os.conf" <<'EOF'
 [Seat:*]
-autologin-user=nitin
-autologin-user-timeout=0
 user-session=xfce
+greeter-hide-users=false
 EOF
 cat > "$r/home/nitin/.zshrc" <<'ZSHRC'
 autoload -U colors && colors
