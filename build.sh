@@ -46,13 +46,9 @@ install -m 755 ../smoke "$inc/usr/local/bin/nitin-smoke"
 cp ../VERSION "$inc/etc/nitin-version"
 echo nitin-os > "$inc/etc/hostname"
 printf '\nWelcome to Nitin OS by Nitin Saini\nRun nitin-help to see commands.\n\n' > "$inc/etc/motd"
-cat > "$inc/etc/os-release" <<'EOF'
-PRETTY_NAME="Nitin OS"
-NAME="Nitin OS"
-ID=nitin-os
-ID_LIKE=debian
-EOF
 python3 ../generate-wallpaper.py "$inc/usr/share/backgrounds/nitin-os.png"
+mkdir -p "$inc/etc/apt/trusted.gpg.d"
+cp /usr/share/keyrings/kali-archive-keyring.gpg "$inc/etc/apt/trusted.gpg.d/kali-archive-keyring.gpg"
 
 # GUI autologin as nitin.
 cat > "$inc/etc/lightdm/lightdm.conf.d/nitin-os.conf" <<'EOF'
