@@ -1,4 +1,4 @@
 #!/bin/bash
 export PATH=/usr/local/bin:$PATH
 if [ "${1:-}" = "--help" ]; then echo "nitin-dns"; exit 0; fi
-cat /etc/resolv.conf; getent hosts example.com
+cat /etc/resolv.conf; getent hosts example.com || echo "DNS check needs internet"
