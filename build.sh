@@ -111,6 +111,7 @@ ExecStart=/usr/local/bin/nitin-smoke
 [Install]
 WantedBy=multi-user.target
 EOF
+if [ -d "$r/usr/share/kali-defaults/xfce4" ]; then mkdir -p "$r/home/nitin/.config"; cp -r "$r/usr/share/kali-defaults/xfce4" "$r/home/nitin/.config/" || true; fi
 chroot "$r" chown -R nitin:nitin /home/nitin
 chroot "$r" systemctl mask serial-getty@ttyS0.service || true
 chroot "$r" systemctl enable lightdm NetworkManager nitin-smoke || true
@@ -155,9 +156,14 @@ version="${kernel##*/vmlinuz-}"
 cp "$kernel" iso/live/vmlinuz
 cp "$r/boot/initrd.img-$version" iso/live/initrd
 mksquashfs "$r" iso/live/filesystem.squashfs -comp zstd -noappend -no-progress
+python3 generate-wallpaper.py iso/boot/grub/background.png
 cat > iso/boot/grub/grub.cfg <<'GRUB'
 serial --unit=0 --speed=115200
 terminal_output console serial
+insmod png
+background_image /boot/grub/background.png
+set menu_color_normal=white/black
+set menu_color_highlight=black/cyan
 set timeout=5
 menuentry "Nitin OS - Live" {
   linux /live/vmlinuz boot=live components hostname=nitin-os username=nitin console=tty0 console=ttyS0,115200 quiet splash
