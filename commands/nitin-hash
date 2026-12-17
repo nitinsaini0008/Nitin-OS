@@ -1,3 +1,0 @@
-#!/bin/bash
-[ $# -ge 1 ] || { echo "Use: nitin-hash FILE"; exit 1; }
-sha256sum -- "$@"
