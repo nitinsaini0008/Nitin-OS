@@ -20,6 +20,8 @@ cd build-config
 
 # Extra packages on top of Kali defaults.
 cat > kali-config/variant-xfce/package-lists/nitin.list.chroot <<'EOF'
+linux-image-amd64
+kali-archive-keyring
 zsh-syntax-highlighting
 zsh-autosuggestions
 figlet
