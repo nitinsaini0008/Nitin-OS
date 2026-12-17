@@ -9,7 +9,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v5
         with:
@@ -54,4 +54,4 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v$GITHUB_RUN_NUMBER" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Nitin OS v$GITHUB_RUN_NUMBER" --notes "Terminal-only Linux system by Nitin Saini. Download nitin-os.tar.gz and run install.sh, or download all ISO parts with SHA256SUMS-ISO and Merge.bat and boot the ISO from USB. Download all parts, SHA256SUMS and Merge.bat together. Run Merge.bat on Windows. Live sessions use automatic local login with passwordless sudo." Nitin-OS.iso.part* SHA256SUMS-ISO Merge.bat nitin-os.tar.gz install.sh
+          gh release create "v$GITHUB_RUN_NUMBER" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Nitin OS v$GITHUB_RUN_NUMBER" --notes "Kali-style Linux system by Nitin Saini, with desktop GUI and security tools. Download nitin-os.tar.gz and run install.sh, or download all ISO parts with SHA256SUMS-ISO and Merge.bat and boot the ISO from USB. Download all parts, SHA256SUMS and Merge.bat together. Run Merge.bat on Windows. Live sessions use automatic local login with passwordless sudo." Nitin-OS.iso.part* SHA256SUMS-ISO Merge.bat nitin-os.tar.gz install.sh
