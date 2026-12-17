@@ -29,4 +29,12 @@ done <<EOF
 $(nitin-help | grep '^nitin-')
 EOF
 test "$count" -ge 30
+# GUI must actually start: LightDM active or X server running.
+gui=0
+for i in $(seq 1 30); do
+  if systemctl is-active --quiet lightdm || pgrep -x Xorg >/dev/null; then gui=1; break; fi
+  sleep 2
+done
+test "$gui" = 1
+echo NITIN_GUI_OK
 echo NITIN_BOOT_OK
