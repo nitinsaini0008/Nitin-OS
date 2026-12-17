@@ -46,7 +46,8 @@ test -f /home/nitin/Desktop/nitin-help.desktop
 test -f /home/nitin/Desktop/google-chrome.desktop
 id nitin >/dev/null
 systemctl start nitin-password
-python3 -c "import crypt,spwd; h=spwd.getspnam('nitin').sp_pwdp; assert crypt.crypt('nitin',h)==h, 'password mismatch'"
+hash=$(getent shadow nitin | cut -d: -f2)
+test "$(perl -e 'print crypt($ARGV[0], $ARGV[1])' nitin "$hash")" = "$hash" 
 echo NITIN_PASSWORD_OK
 ls /dev/input/event* >/dev/null
 test -f /etc/lightdm/lightdm-gtk-greeter.conf.d/99-nitin.conf
