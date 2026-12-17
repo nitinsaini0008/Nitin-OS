@@ -1,4 +1,5 @@
 #!/bin/bash
+export PATH=/usr/local/bin:$PATH
 echo "Nitin OS by Nitin Saini"
 echo "Kali-style desktop, tools and Nitin commands."
 nitin-version 2>/dev/null || true
