@@ -48,5 +48,10 @@ id nitin >/dev/null
 systemctl start nitin-password
 python3 -c "import crypt,spwd; h=spwd.getspnam('nitin').sp_pwdp; assert crypt.crypt('nitin',h)==h, 'password mismatch'"
 echo NITIN_PASSWORD_OK
+ls /dev/input/event* >/dev/null
+test -f /etc/lightdm/lightdm-gtk-greeter.conf.d/99-nitin.conf
+grep -q nitin-os.png /etc/lightdm/lightdm-gtk-greeter.conf.d/99-nitin.conf
+command -v vmware-toolbox-cmd >/dev/null || command -v vmtoolsd >/dev/null
+echo NITIN_KEYBOARD_OK
 echo NITIN_ALL_OK
 echo NITIN_BOOT_OK
