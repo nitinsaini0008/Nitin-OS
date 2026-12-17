@@ -26,6 +26,7 @@ Nitin OS is a cybersecurity operating system by **Nitin Kumar Saini**. Full Kali
 **Login:** username `nitin` · password `nitin`
 
 One OS, two modes:
+
 - **Windows Mode** — a clean Windows-like look
 - **Kali Mode** — full Kali-style desktop, all tools, dark theme
 
@@ -44,3 +45,18 @@ Change the mode with one command: `nitin-windows` | `nitin-kali`
 - `nitin-clean` (make PC light and fast)
 - `nitin-wifi` (show WiFi details)
 - `nitin-recover` (bring back a deleted file)
+- `nitin-error` (find and fix system errors)
+- `nitin-scan` (scan any file or folder for threats)
+- `nitin-backup` (backup your files)
+- `nitin-update` (update everything with one command)
+- `nitin-firewall` (turn on the firewall)
+- `nitin-password` (make a strong password)
+- `nitin-dark` (dark mode for eyes)
+- `nitin-speed` (check internet speed)
+- `nitin-battery` (battery health check)
+- `nitin-report` (full PC report)
+- `nitin-sos` (emergency help)
+
+Run `nitin-help` to see all commands.
+
+*By Nitin Kumar Saini*
