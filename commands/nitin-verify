@@ -1,3 +1,0 @@
-#!/bin/bash
-[ $# -ge 1 ] || { echo "Use: nitin-verify SHA256SUMS"; exit 1; }
-sha256sum -c -- "$1"
