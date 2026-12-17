@@ -2,7 +2,7 @@
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
-apt-get install -y debootstrap ca-certificates squashfs-tools grub-pc-bin grub-efi-amd64-bin grub-common mtools xorriso dosfstools curl sudo file
+apt-get install -y debootstrap ca-certificates squashfs-tools grub-pc-bin grub-efi-amd64-bin grub-common mtools xorriso dosfstools curl sudo file python3-pil fonts-dejavu
 # Test installer and cumulative update before building.
 NITIN_SKIP_PACKAGES=1 bash install.sh
 test "$(nitin-help | grep -c '^nitin-')" = 17
@@ -27,6 +27,7 @@ printf 'Package: *\nPin: release o=Kali\nPin-Priority: 50\n' > "$r/etc/apt/prefe
 chroot "$r" apt-get update
 chroot "$r" apt-get install -y --no-install-recommends linux-image-amd64 live-boot live-boot-initramfs-tools systemd-sysv dbus sudo locales network-manager iproute2 iputils-ping procps util-linux less nano curl wget ca-certificates openssl ufw lynis clamav yara cryptsetup gnupg google-chrome-stable dnsutils cloudflared pciutils python3 file kmod nmap tcpdump traceroute whois netcat-openbsd git vim zsh zsh-syntax-highlighting zsh-autosuggestions figlet
 chroot "$r" apt-get install -y -t kali-rolling --no-install-recommends metasploit-framework sqlmap hydra john hashcat aircrack-ng nikto gobuster tshark seclists wordlists exploitdb enum4linux smbclient dnsenum whatweb wafw00f impacket-scripts netexec responder
+chroot "$r" apt-get install -y -t kali-rolling --no-install-recommends kali-desktop-xfce lightdm xserver-xorg xfce4-terminal thunar mousepad ristretto firefox-esr network-manager-gnome kali-themes kali-wallpapers fonts-dejavu
 chroot "$r" useradd -m -s /bin/zsh -G sudo nitin
 echo 'nitin ALL=(ALL) NOPASSWD: ALL' > "$r/etc/sudoers.d/nitin"
 echo nitin-os > "$r/etc/hostname"
@@ -61,6 +62,56 @@ chroot "$r" chown nitin:nitin /home/nitin/.zshrc
 install -m 755 commands/nitin-* "$r/usr/local/bin/"
 install -m 755 install.sh "$r/usr/local/bin/nitin-install"
 install -m 755 smoke "$r/usr/local/bin/nitin-smoke"
+mkdir -p "$r/usr/share/backgrounds" "$r/etc/lightdm/lightdm.conf.d" "$r/home/nitin/Desktop" "$r/home/nitin/.config/xfce4/xfconf/xfce-perchannel-xml"
+python3 generate-wallpaper.py "$r/usr/share/backgrounds/nitin-os.png"
+cat > "$r/etc/lightdm/lightdm.conf.d/nitin-os.conf" <<'EOF'
+[Seat:*]
+autologin-user=nitin
+autologin-user-timeout=0
+user-session=xfce
+EOF
+cat > "$r/home/nitin/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml" <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfce4-desktop" version="1.0">
+  <property name="backdrop" type="empty">
+    <property name="screen0" type="empty">
+      <property name="monitor0" type="empty">
+        <property name="workspace0" type="empty">
+          <property name="color-style" type="int" value="0"/>
+          <property name="image-style" type="int" value="5"/>
+          <property name="last-image" type="string" value="/usr/share/backgrounds/nitin-os.png"/>
+        </property>
+      </property>
+      <property name="monitorVirtual-1" type="empty">
+        <property name="workspace0" type="empty">
+          <property name="color-style" type="int" value="0"/>
+          <property name="image-style" type="int" value="5"/>
+          <property name="last-image" type="string" value="/usr/share/backgrounds/nitin-os.png"/>
+        </property>
+      </property>
+    </property>
+  </property>
+</channel>
+EOF
+cat > "$r/home/nitin/Desktop/nitin-help.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Nitin OS Commands
+Exec=xfce4-terminal -e "bash -c 'nitin-help; exec zsh'"
+Icon=utilities-terminal
+Terminal=false
+EOF
+cat > "$r/home/nitin/Desktop/google-chrome.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Google Chrome
+Exec=google-chrome-stable --no-sandbox
+Icon=google-chrome
+Terminal=false
+EOF
+chmod +x "$r/home/nitin/Desktop/"*.desktop
+chroot "$r" chown -R nitin:nitin /home/nitin
+chroot "$r" systemctl enable lightdm
 mkdir -p "$r/etc/systemd/system/getty@tty1.service.d"
 cat > "$r/etc/systemd/system/getty@tty1.service.d/autologin.conf" <<'EOF'
 [Service]

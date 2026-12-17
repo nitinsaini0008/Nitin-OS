@@ -33,6 +33,10 @@ if [ "${NITIN_SKIP_PACKAGES:-}" != "1" ]; then
     gobuster tshark seclists wordlists exploitdb enum4linux smbclient \
     dnsenum whatweb wafw00f impacket-scripts netexec responder || \
     echo "Some Kali tools could not install. Core Nitin OS is ready."
+  sudo apt-get install -y -t kali-rolling --no-install-recommends \
+    kali-desktop-xfce lightdm xserver-xorg xfce4-terminal thunar \
+    mousepad ristretto firefox-esr network-manager-gnome kali-themes \
+    kali-wallpapers fonts-dejavu || echo "GUI install skipped."
   # Cloudflared
   curl -fsSL https://pkg.cloudflare.com/cloudflare-main.gpg | sudo tee /usr/share/keyrings/cloudflare-main.gpg >/dev/null
   echo 'deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main' | sudo tee /etc/apt/sources.list.d/cloudflared.list >/dev/null
