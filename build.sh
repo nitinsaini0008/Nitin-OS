@@ -2,7 +2,11 @@
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
-apt-get install -y live-build git debootstrap squashfs-tools xorriso isolinux syslinux-common grub-pc-bin grub-efi-amd64-bin mtools dosfstools curl ca-certificates sudo file python3-pil fonts-dejavu rsync
+apt-get install -y curl ca-certificates gnupg
+curl -fsSL https://archive.kali.org/archive-keyring.gpg -o /usr/share/keyrings/kali-archive-keyring.gpg
+echo 'deb [signed-by=/usr/share/keyrings/kali-archive-keyring.gpg] https://http.kali.org/kali kali-rolling main contrib non-free non-free-firmware' > /etc/apt/sources.list.d/kali.list
+apt-get update
+apt-get install -y -t kali-rolling live-build git debootstrap squashfs-tools xorriso isolinux syslinux-common grub-pc-bin grub-efi-amd64-bin mtools dosfstools curl ca-certificates sudo file python3-pil fonts-dejavu rsync
 
 # Test installer and cumulative update before building.
 NITIN_SKIP_PACKAGES=1 bash install.sh
