@@ -15,7 +15,7 @@ while read -r name _; do
   echo "Testing $name"
   case "$name" in
     nitin-scan) sudo -u nitin "/usr/local/bin/$name" 127.0.0.1 >/dev/null ;;
-    nitin-locker) echo secret > secret.txt; sudo -u nitin env NITIN_LOCKER_PASSWORD=test123 "/usr/local/bin/$name" lock secret.txt >/dev/null; sudo -u nitin env NITIN_LOCKER_PASSWORD=test123 "/usr/local/bin/$name" unlock secret.txt.locked >/dev/null ;;
+    nitin-locker) echo secret > secret.txt; chmod 666 secret.txt; sudo -u nitin env NITIN_LOCKER_PASSWORD=test123 "/usr/local/bin/$name" lock secret.txt >/dev/null; sudo -u nitin env NITIN_LOCKER_PASSWORD=test123 "/usr/local/bin/$name" unlock secret.txt.locked >/dev/null ;;
     nitin-chrome|nitin-tunnel) sudo -u nitin "/usr/local/bin/$name" --version >/dev/null ;;
     nitin-hash) echo hello > sample.txt; sudo -u nitin "/usr/local/bin/$name" sample.txt > check ;;
     nitin-verify) sudo -u nitin "/usr/local/bin/$name" check ;;
