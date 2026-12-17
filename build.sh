@@ -85,8 +85,10 @@ umount "$r"/{proc,dev,sys}
 rm "$r/usr/sbin/policy-rc.d"
 truncate -s0 "$r/etc/machine-id"
 mkdir -p iso/boot/grub iso/live
-cp "$r"/boot/vmlinuz-* iso/live/vmlinuz
-cp "$r"/boot/initrd.img-* iso/live/initrd
+kernel="$(ls -t "$r"/boot/vmlinuz-* | head -1)"
+version="${kernel##*/vmlinuz-}"
+cp "$kernel" iso/live/vmlinuz
+cp "$r/boot/initrd.img-$version" iso/live/initrd
 mksquashfs "$r" iso/live/filesystem.squashfs -comp zstd -noappend -no-progress
 cat > iso/boot/grub/grub.cfg <<'EOF'
 serial --unit=0 --speed=115200
