@@ -18,7 +18,7 @@ sha256sum -c SHA256SUMS
 
 if [ "${NITIN_SKIP_PACKAGES:-}" != "1" ]; then
   sudo apt-get update
-  sudo apt-get install -y -t kali-rolling --no-install-recommends \
+  sudo apt-get install -y --no-install-recommends \
     curl wget ca-certificates gnupg sudo iproute2 iputils-ping procps \
     util-linux nano less openssl ufw lynis clamav yara cryptsetup \
     dnsutils pciutils python3 file nmap tcpdump traceroute whois \
