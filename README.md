@@ -2,6 +2,16 @@
 
 Nitin OS is a cybersecurity operating system by **Nitin Kumar Saini**. Full Kali-style desktop, all default tools, plus your own `nitin-` commands and extra apps like Google Chrome.
 
+## 📸 Screenshots
+
+![Nitin OS desktop](screenshots/Screenshot__94.png)
+
+![Nitin OS applications menu](screenshots/Screenshot__95.png)
+
+![Nitin OS terminal commands part 1](screenshots/Screenshot__96.png)
+
+![Nitin OS terminal commands part 2](screenshots/Screenshot__97.png)
+
 ## ⬇️ Download Nitin OS — Simple Steps
 
 1. Download all files and keep them in **one folder**:
@@ -16,7 +26,6 @@ Nitin OS is a cybersecurity operating system by **Nitin Kumar Saini**. Full Kali
 **Login:** username `nitin` · password `nitin`
 
 One OS, two modes:
-
 - **Windows Mode** — a clean Windows-like look
 - **Kali Mode** — full Kali-style desktop, all tools, dark theme
 
@@ -35,18 +44,3 @@ Change the mode with one command: `nitin-windows` | `nitin-kali`
 - `nitin-clean` (make PC light and fast)
 - `nitin-wifi` (show WiFi details)
 - `nitin-recover` (bring back a deleted file)
-- `nitin-error` (understand any error in simple words)
-- `nitin-lab` (open the practice lab)
-- `nitin-live` (show your screen live)
-- `nitin-speed` (check internet speed)
-- `nitin-carry` (carry your OS in a pen drive)
-- `nitin-ghost` (privacy mode)
-- `nitin-doctor` (check full system health)
-- `nitin-control-center` (system control center)
-- `nitin-password` (change your password)
-- `nitin-settings` / `nitin-customize` (settings and look)
-- `nitin-update` (update commands safely)
-
-Run `nitin-help` in the terminal to see every command.
-
-*By Nitin Kumar Saini*
