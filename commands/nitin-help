@@ -38,5 +38,8 @@ nitin-theme             (change terminal theme color)
 nitin-chrome            (open Google Chrome)
 nitin-tunnel            (use Cloudflared tunnel)
 nitin-update            (update Nitin OS commands)
+nitin-password          (change your login password)
+nitin-settings          (open system settings)
+nitin-customize         (wallpaper, theme and look settings)
 nitin-version           (show Nitin OS version)
 EOF
