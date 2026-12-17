@@ -1,8 +1,18 @@
 # Nitin OS
 
-A terminal-only Debian live system for 64-bit PCs by Nitin Saini.
+A terminal-only Linux system by Nitin Saini.
+Simple. Light. Ready to use.
 
-Download all parts, SHA256SUMS and Merge.bat from [Releases](https://github.com/nitinsaini0008/Nitin-OS/releases).
-Keep them together and run Merge.bat on Windows. Write the verified ISO to a USB drive and boot it.
+## Install on Debian or Ubuntu
 
-Run `nitin-help` for commands. Headless Chrome and Cloudflared are included. Run `nitin-update` to download the latest full image. Live changes disappear after reboot.
+Download `nitin-os.tar.gz` from [Releases](https://github.com/nitinsaini0008/Nitin-OS/releases).
+Extract it. Run `./install.sh`.
+Then run `nitin-help`.
+
+## Bootable ISO
+
+Download all ISO parts, `SHA256SUMS-ISO` and `Merge.bat` from Releases.
+Keep them in one folder. Run `Merge.bat` on Windows.
+Write the verified ISO to a USB drive and boot it.
+
+Live changes disappear after reboot.

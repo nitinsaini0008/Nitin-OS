@@ -1,0 +1,6 @@
+#!/bin/bash
+src="${1:-$HOME}"
+[ -d "$src" ] || { echo "Folder not found: $src"; exit 1; }
+out="$HOME/nitin-backup-$(date +%Y%m%d-%H%M%S).tar.gz"
+tar --exclude="$out" -czf "$out" -C "$(dirname "$src")" "$(basename "$src")" 2>/dev/null || tar -czf "$out" -C "$(dirname "$src")" "$(basename "$src")"
+echo "Backup saved: $out"

@@ -1,0 +1,20 @@
+#!/bin/bash
+cat <<'EOF'
+nitin-help     [Show all commands]
+nitin-info     [Show system information]
+nitin-net      [Show network information]
+nitin-tools    [Show installed tools]
+nitin-scan     [Scan a host with Nmap]
+nitin-firewall [Show firewall status]
+nitin-hash     [Make SHA-256 hash of a file]
+nitin-verify   [Check SHA-256 hashes from a file]
+nitin-backup   [Back up a folder]
+nitin-clean    [Clean cache and temp files]
+nitin-theme    [Change terminal theme color]
+nitin-chrome   [Use headless Chrome]
+nitin-tunnel   [Use Cloudflared tunnel]
+nitin-update   [Update Nitin OS commands]
+nitin-version  [Show Nitin OS version]
+nitin-cpu      [Show CPU information]
+nitin-memory   [Show memory usage]
+EOF

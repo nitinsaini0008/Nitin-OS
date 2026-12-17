@@ -4,19 +4,28 @@ grep -qx NITIN_CI /sys/class/dmi/id/product_name || exit 0
 trap 'echo NITIN_TEST_FAILED' ERR
 exec >/dev/ttyS0 2>&1
 export PATH=/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-cd "$(mktemp -d)"
+work="$(mktemp -d)"
+cd "$work"
 chmod 755 .
 test "$(uname -m)" = x86_64
-test "$(nitin-help | wc -l)" = 17
-for name in $(nitin-help); do
+# Every command in nitin-help must exist and run.
+count=0
+while read -r name _; do
+  count=$((count+1))
   echo "Testing $name"
   case "$name" in
-    nitin-hash) sudo -u nitin "$name" /etc/hostname > check ;;
+    nitin-hash) echo hello > sample.txt; sudo -u nitin "$name" sample.txt > check ;;
     nitin-verify) sudo -u nitin "$name" check ;;
-    nitin-chrome) sudo -u nitin "$name" --version ;;
-    nitin-update) sudo -u nitin "$name" --help ;;
-    nitin-tunnel) sudo -u nitin "$name" --version ;;
+    nitin-scan) sudo -u nitin "$name" 127.0.0.1 >/dev/null ;;
+    nitin-backup) mkdir -p data; echo x > data/file.txt; sudo -u nitin "$name" "$work/data" >/dev/null ;;
+    nitin-theme) sudo -u nitin "$name" green >/dev/null; sudo -u nitin "$name" >/dev/null ;;
+    nitin-chrome) sudo -u nitin "$name" --version >/dev/null ;;
+    nitin-tunnel) sudo -u nitin "$name" --version >/dev/null ;;
+    nitin-update) sudo -u nitin "$name" --help >/dev/null ;;
     *) sudo -u nitin "$name" >/dev/null ;;
   esac
-done
+done <<EOF
+$(nitin-help)
+EOF
+test "$count" = 17
 echo NITIN_BOOT_OK

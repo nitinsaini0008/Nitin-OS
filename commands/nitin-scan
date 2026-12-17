@@ -1,0 +1,4 @@
+#!/bin/bash
+target="${1:-127.0.0.1}"
+echo "Scanning $target"
+nmap -Pn --top-ports 20 "$target"

@@ -1,0 +1,16 @@
+#!/bin/bash
+theme_file="$HOME/.nitin-theme"
+case "${1:-}" in
+  green|blue|purple|default)
+    echo "$1" > "$theme_file"
+    echo "Theme set to $1. Open a new terminal to see it."
+    ;;
+  "")
+    echo "Current theme: $(cat "$theme_file" 2>/dev/null || echo default)"
+    echo "Use: nitin-theme green|blue|purple|default"
+    ;;
+  *)
+    echo "Use: nitin-theme green|blue|purple|default"
+    exit 1
+    ;;
+esac

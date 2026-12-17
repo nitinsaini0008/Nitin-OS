@@ -1,0 +1,9 @@
+#!/bin/bash
+if [ -f /etc/nitin-version ]; then
+  cat /etc/nitin-version
+elif [ -f "$HOME/.nitin-version" ]; then
+  cat "$HOME/.nitin-version"
+else
+  echo "Nitin OS version file not found."
+  exit 1
+fi

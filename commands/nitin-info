@@ -1,0 +1,8 @@
+#!/bin/bash
+echo "Nitin OS"
+echo "User: $(whoami)"
+echo "Host: $(hostname)"
+echo "Kernel: $(uname -sr)"
+echo "System: $(uname -m)"
+uptime
+free -h | head -2

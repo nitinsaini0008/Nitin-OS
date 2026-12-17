@@ -1,0 +1,4 @@
+#!/bin/bash
+sudo apt-get clean 2>/dev/null || true
+rm -rf "$HOME/.cache/"* 2>/dev/null || true
+echo "Clean done."

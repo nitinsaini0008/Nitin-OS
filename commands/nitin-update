@@ -1,0 +1,22 @@
+#!/bin/bash
+set -euo pipefail
+if [ "${1:-}" = "--help" ]; then
+  echo "Download the newest Nitin OS commands."
+  echo "Every command is checked with SHA-256."
+  echo "Version is saved only after all checks pass."
+  exit 0
+fi
+base="${NITIN_UPDATE_BASE:-https://github.com/nitinsaini0008/Nitin-OS/releases/latest/download}"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+curl -fsSL "$base/nitin-os.tar.gz" -o nitin-os.tar.gz
+tar -xzf nitin-os.tar.gz
+cd nitin-os
+# Check every command before installing anything.
+sha256sum -c SHA256SUMS
+# All checks passed. Now install.
+sudo install -m 755 commands/nitin-* /usr/local/bin/
+# Save version last, only after checks and install pass.
+cat VERSION | sudo tee /etc/nitin-version >/dev/null
+echo "Nitin OS updated to version $(cat VERSION)."
