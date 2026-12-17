@@ -25,7 +25,7 @@ curl -fsSL https://pkg.cloudflare.com/cloudflare-main.gpg -o "$r/usr/share/keyri
 echo 'deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main' > "$r/etc/apt/sources.list.d/cloudflared.list"
 chroot "$r" apt-get update
 # Real Kali defaults: core, Xfce desktop, default tools, live system.
-chroot "$r" apt-get install -y --no-install-recommends linux-image-amd64 live-boot live-boot-initramfs-tools systemd-sysv kali-linux-core kali-desktop-xfce kali-linux-default kali-desktop-live lightdm lightdm-gtk-greeter xserver-xorg xserver-xorg-video-all xserver-xorg-input-all xinit dbus-x11 mesa-utils
+chroot "$r" apt-get install -y --no-install-recommends linux-image-amd64 live-boot live-boot-initramfs-tools systemd-sysv kali-linux-core kali-desktop-xfce kali-linux-default kali-desktop-live lightdm lightdm-gtk-greeter xserver-xorg xserver-xorg-video-all xserver-xorg-input-all xinit dbus-x11 mesa-utils plymouth plymouth-themes
 chroot "$r" apt-get install -y --no-install-recommends google-chrome-stable cloudflared kdeconnect ffmpeg burpsuite wireshark gimp code-oss zsh-syntax-highlighting zsh-autosuggestions figlet
 chroot "$r" useradd -m -s /bin/zsh -G sudo,audio,video,plugdev,netdev nitin || true
 echo 'nitin ALL=(ALL) NOPASSWD: ALL' > "$r/etc/sudoers.d/nitin"
@@ -116,6 +116,33 @@ chroot "$r" systemctl mask serial-getty@ttyS0.service || true
 chroot "$r" systemctl enable lightdm NetworkManager nitin-smoke || true
 chroot "$r" systemctl set-default graphical.target || true
 ln -sf /lib/systemd/system/lightdm.service "$r/etc/systemd/system/display-manager.service"
+mkdir -p "$r/usr/share/plymouth/themes/nitin-os"
+cat > "$r/usr/share/plymouth/themes/nitin-os/nitin-os.plymouth" <<'EOF'
+[Plymouth Theme]
+Name=Nitin OS
+Description=Nitin OS boot animation
+ModuleName=script
+[script]
+ImageDir=/usr/share/plymouth/themes/nitin-os
+ScriptFile=/usr/share/plymouth/themes/nitin-os/nitin-os.script
+EOF
+cat > "$r/usr/share/plymouth/themes/nitin-os/nitin-os.script" <<'EOF'
+Window.SetBackgroundTopColor(0.02, 0.05, 0.10);
+Window.SetBackgroundBottomColor(0.05, 0.02, 0.12);
+logo.image = Image.Text("NITIN OS", 0.2, 0.9, 1.0, 1, "Sans Bold 48");
+logo.sprite = Sprite(logo.image);
+logo.sprite.SetX(Window.GetWidth() / 2 - logo.image.GetWidth() / 2);
+logo.sprite.SetY(Window.GetHeight() / 2 - logo.image.GetHeight() / 2);
+sub.image = Image.Text("by Nitin Saini", 0.8, 0.8, 0.9, 1, "Sans 16");
+sub.sprite = Sprite(sub.image);
+sub.sprite.SetX(Window.GetWidth() / 2 - sub.image.GetWidth() / 2);
+sub.sprite.SetY(Window.GetHeight() / 2 + 50);
+fun progress_callback(duration, progress) {
+  logo.sprite.SetOpacity(0.3 + progress * 0.7);
+}
+Plymouth.SetBootProgressFunction(progress_callback);
+EOF
+chroot "$r" plymouth-set-default-theme nitin-os || true
 chroot "$r" update-initramfs -u -k all
 chroot "$r" apt-get clean
 rm -rf "$r/var/lib/apt/lists/"*
