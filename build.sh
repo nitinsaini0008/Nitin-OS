@@ -25,7 +25,7 @@ curl -fsSL https://pkg.cloudflare.com/cloudflare-main.gpg -o "$r/usr/share/keyri
 echo 'deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main' > "$r/etc/apt/sources.list.d/cloudflared.list"
 chroot "$r" apt-get update
 # Real Kali defaults: core, Xfce desktop, default tools, live system.
-chroot "$r" apt-get install -y --no-install-recommends linux-image-amd64 live-boot live-boot-initramfs-tools systemd-sysv kali-linux-core kali-desktop-xfce kali-linux-default kali-desktop-live lightdm
+chroot "$r" apt-get install -y --no-install-recommends linux-image-amd64 live-boot live-boot-initramfs-tools systemd-sysv kali-linux-core kali-desktop-xfce kali-linux-default kali-desktop-live lightdm lightdm-gtk-greeter xserver-xorg xserver-xorg-video-all xserver-xorg-input-all xinit dbus-x11 mesa-utils
 chroot "$r" apt-get install -y --no-install-recommends google-chrome-stable cloudflared kdeconnect ffmpeg burpsuite wireshark gimp code-oss zsh-syntax-highlighting zsh-autosuggestions figlet
 chroot "$r" useradd -m -s /bin/zsh -G sudo,audio,video,plugdev,netdev nitin || true
 echo 'nitin ALL=(ALL) NOPASSWD: ALL' > "$r/etc/sudoers.d/nitin"
@@ -114,6 +114,8 @@ EOF
 chroot "$r" chown -R nitin:nitin /home/nitin
 chroot "$r" systemctl mask serial-getty@ttyS0.service || true
 chroot "$r" systemctl enable lightdm NetworkManager nitin-smoke || true
+chroot "$r" systemctl set-default graphical.target || true
+ln -sf /lib/systemd/system/lightdm.service "$r/etc/systemd/system/display-manager.service"
 chroot "$r" update-initramfs -u -k all
 chroot "$r" apt-get clean
 rm -rf "$r/var/lib/apt/lists/"*
