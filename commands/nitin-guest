@@ -1,0 +1,5 @@
+#!/bin/bash
+if [ "${1:-}" = "--help" ]; then echo "nitin-guest  (open guest mode)"; exit 0; fi
+echo "Guest mode: ek alag safe session khulega, tumhari files hidden rahengi."
+if command -v dm-tool >/dev/null 2>&1; then dm-tool switch-to-guest || echo "Guest session is system par available nahi hai."
+else echo "Guest session tool not found."; fi

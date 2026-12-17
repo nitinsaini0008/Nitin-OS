@@ -1,0 +1,4 @@
+#!/bin/bash
+if [ "${1:-}" = "--help" ]; then echo "nitin-chrome [URL]  (open Chrome)"; echo "nitin-chrome --version"; exit 0; fi
+if [ "${1:-}" = "--version" ]; then google-chrome-stable --version; exit 0; fi
+exec google-chrome-stable --no-sandbox "$@"

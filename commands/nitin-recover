@@ -1,0 +1,10 @@
+#!/bin/bash
+trash="$HOME/.local/share/Trash/files"
+if [ "${1:-}" = "--help" ] || [ -z "${1:-}" ]; then
+  echo "Deleted files in Trash:"
+  ls -1 "$trash" 2>/dev/null || echo "Trash empty hai."
+  echo "Bring back: nitin-recover FILE-NAME"
+  exit 0
+fi
+if [ -e "$trash/$1" ]; then mv "$trash/$1" "$HOME/"; echo "Recovered to Home: $1";
+else echo "File Trash me nahi mili: $1"; exit 1; fi

@@ -1,0 +1,8 @@
+#!/bin/bash
+if [ "${1:-}" = "--help" ]; then echo "nitin-start-recording  (start recording your screen)"; exit 0; fi
+out="$HOME/nitin-recording-$(date +%Y%m%d-%H%M%S).mp4"
+echo "$out" > "$HOME/.nitin-recording-file"
+nohup ffmpeg -y -f x11grab -framerate 30 -i "${DISPLAY:-:0}" -c:v libx264 -preset ultrafast "$out" >/dev/null 2>&1 &
+echo $! > "$HOME/.nitin-recording-pid"
+echo "Recording started: $out"
+echo "Stop with: nitin-stop-recording"

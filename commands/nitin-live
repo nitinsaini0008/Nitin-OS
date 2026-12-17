@@ -1,0 +1,6 @@
+#!/bin/bash
+if [ "${1:-}" = "--help" ]; then echo "nitin-live  (show your screen live with a link)"; exit 0; fi
+echo "Live screen ke liye pehle nitin-start-recording se record karo,"
+echo "ya folder live share karne ke liye ye chalao:"
+echo "  python3 -m http.server 8080"
+echo "  nitin-tunnel tunnel --url http://localhost:8080"

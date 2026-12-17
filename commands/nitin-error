@@ -1,0 +1,15 @@
+#!/bin/bash
+text="$*"
+if [ -z "$text" ] || [ "$text" = "--help" ]; then
+  echo 'Use: nitin-error "paste your error here"'
+  exit 0
+fi
+case "$(echo "$text" | tr '[:upper:]' '[:lower:]')" in
+  *"permission denied"*) echo "Simple words: Is kaam ki permission nahi hai. Command se pehle sudo lagao." ;;
+  *"command not found"*) echo "Simple words: Ye tool installed nahi hai, ya naam galat hai. nitin-tools se check karo." ;;
+  *"no such file"*) echo "Simple words: File us jagah par nahi hai. Naam aur folder check karo." ;;
+  *"connection refused"*|*"timed out"*|*"network is unreachable"*) echo "Simple words: Network problem hai. nitin-netfix chalao." ;;
+  *"disk"*|*"no space"*) echo "Simple words: Disk full hai. nitin-clean chalao." ;;
+  *"password"*) echo "Simple words: Password galat hai ya dobara mang raha hai." ;;
+  *) echo "Simple words: Kuch galat hua hai. Error ki last line dhyan se padho, wahi asli wajah hai." ;;
+esac

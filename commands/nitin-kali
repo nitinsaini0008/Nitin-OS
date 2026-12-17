@@ -1,0 +1,6 @@
+#!/bin/bash
+if [ "${1:-}" = "--help" ]; then echo "nitin-kali  (full Kali mode, all tools back)"; exit 0; fi
+echo kali > "$HOME/.nitin-mode"
+xfconf-query -c xsettings -p /Net/ThemeName -s Kali-Dark 2>/dev/null || true
+xfconf-query -c xfwm4 -p /general/theme -s Kali-Dark 2>/dev/null || true
+echo "Kali mode on. All tools are back."

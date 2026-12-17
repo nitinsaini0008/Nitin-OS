@@ -1,0 +1,3 @@
+#!/bin/bash
+if [ "${1:-}" = "--help" ]; then echo "nitin-tunnel tunnel --url http://localhost:8080"; cloudflared --help | head -20; exit 0; fi
+exec cloudflared "$@"

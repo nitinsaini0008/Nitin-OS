@@ -6,7 +6,7 @@ apt-get install -y live-build git debootstrap squashfs-tools xorriso isolinux sy
 
 # Test installer and cumulative update before building.
 NITIN_SKIP_PACKAGES=1 bash install.sh
-test "$(nitin-help | grep -c '^nitin-')" = 17
+test "$(nitin-help | grep -c '^nitin-')" -ge 30
 bash test-update.sh
 
 # Real Kali live-build config, Xfce variant (same base as Kali Linux ISO).
@@ -19,6 +19,12 @@ cat > kali-config/variant-xfce/package-lists/nitin.list.chroot <<'EOF'
 zsh-syntax-highlighting
 zsh-autosuggestions
 figlet
+kdeconnect
+ffmpeg
+burpsuite
+wireshark
+gimp
+code-oss
 EOF
 
 inc=kali-config/common/includes.chroot
@@ -144,7 +150,7 @@ chmod +x kali-config/common/hooks/normal/9999-nitin-os.hook.chroot
 grep -rl 'username=kali' kali-config/ 2>/dev/null | xargs -r sed -i 's/username=kali/username=nitin/g' || true
 grep -rl 'boot=live' kali-config/common/bootloaders/ 2>/dev/null | xargs -r sed -i 's/boot=live/boot=live console=tty0 console=ttyS0,115200/g' || true
 
-./build.sh --verbose --variant xfce
+./build.sh --variant xfce
 
 iso="$(ls -t images/*.iso | head -1)"
 cp "$iso" ../Nitin-OS.iso

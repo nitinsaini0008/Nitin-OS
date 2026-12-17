@@ -1,0 +1,6 @@
+#!/bin/bash
+if [ "${1:-}" = "--help" ]; then echo "nitin-stop-recording  (stop recording, save video)"; exit 0; fi
+pid="$(cat "$HOME/.nitin-recording-pid" 2>/dev/null || true)"
+if [ -n "$pid" ]; then kill -INT "$pid" 2>/dev/null || true; fi
+echo "Recording saved: $(cat "$HOME/.nitin-recording-file" 2>/dev/null || echo 'no recording found')"
+rm -f "$HOME/.nitin-recording-pid"

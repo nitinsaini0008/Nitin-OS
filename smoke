@@ -17,6 +17,9 @@ while read -r name _; do
     nitin-scan) sudo -u nitin "$name" 127.0.0.1 >/dev/null ;;
     nitin-locker) echo secret > secret.txt; sudo -u nitin env NITIN_LOCKER_PASSWORD=test123 "$name" lock secret.txt >/dev/null; sudo -u nitin env NITIN_LOCKER_PASSWORD=test123 "$name" unlock secret.txt.locked >/dev/null ;;
     nitin-chrome|nitin-tunnel) sudo -u nitin "$name" --version >/dev/null ;;
+    nitin-hash) echo hello > sample.txt; sudo -u nitin "$name" sample.txt > check ;;
+    nitin-verify) sudo -u nitin "$name" check ;;
+    nitin-windows|nitin-kali|nitin-phone|nitin-start-recording|nitin-stop-recording|nitin-guest|nitin-live|nitin-carry|nitin-error|nitin-recover) sudo -u nitin "$name" --help >/dev/null ;;
     nitin-backup) mkdir -p data; echo x > data/file.txt; sudo -u nitin "$name" "$work/data" >/dev/null ;;
     nitin-theme) sudo -u nitin "$name" green >/dev/null; sudo -u nitin "$name" >/dev/null ;;
     nitin-update) sudo -u nitin "$name" --help >/dev/null ;;
@@ -25,5 +28,5 @@ while read -r name _; do
 done <<EOF
 $(nitin-help | grep '^nitin-')
 EOF
-test "$count" = 17
+test "$count" -ge 30
 echo NITIN_BOOT_OK

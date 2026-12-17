@@ -1,0 +1,7 @@
+#!/bin/bash
+if [ "${1:-}" = "--help" ]; then echo "nitin-windows  (full Windows look, Kali tools hidden)"; exit 0; fi
+echo windows > "$HOME/.nitin-mode"
+xfconf-query -c xsettings -p /Net/ThemeName -s Greybird 2>/dev/null || true
+xfconf-query -c xfwm4 -p /general/theme -s Greybird 2>/dev/null || true
+echo "Windows mode on. Clean look, tools hidden from desktop."
+echo "Run nitin-kali to go back."

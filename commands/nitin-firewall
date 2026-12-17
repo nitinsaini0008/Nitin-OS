@@ -1,0 +1,2 @@
+#!/bin/bash
+sudo ufw status 2>/dev/null || sudo iptables -L -n 2>/dev/null || echo 'Firewall tool not found.'
