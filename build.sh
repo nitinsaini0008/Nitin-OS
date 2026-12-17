@@ -26,7 +26,7 @@ echo 'deb [signed-by=/usr/share/keyrings/kali-archive-keyring.gpg] https://http.
 printf 'Package: *\nPin: release o=Kali\nPin-Priority: 50\n' > "$r/etc/apt/preferences.d/kali"
 chroot "$r" apt-get update
 chroot "$r" apt-get install -y --no-install-recommends linux-image-amd64 live-boot live-boot-initramfs-tools systemd-sysv dbus sudo locales network-manager iproute2 iputils-ping procps util-linux less nano curl wget ca-certificates openssl ufw lynis clamav yara cryptsetup gnupg google-chrome-stable dnsutils cloudflared pciutils python3 file kmod nmap tcpdump traceroute whois netcat-openbsd git vim zsh zsh-syntax-highlighting zsh-autosuggestions figlet
-chroot "$r" apt-get install -y --no-install-recommends metasploit-framework sqlmap hydra john hashcat aircrack-ng nikto gobuster tshark seclists wordlists exploitdb enum4linux smbclient dnsenum whatweb wafw00f impacket-scripts netexec responder
+chroot "$r" apt-get install -y -t kali-rolling --no-install-recommends metasploit-framework sqlmap hydra john hashcat aircrack-ng nikto gobuster tshark seclists wordlists exploitdb enum4linux smbclient dnsenum whatweb wafw00f impacket-scripts netexec responder
 chroot "$r" useradd -m -s /bin/zsh -G sudo nitin
 echo 'nitin ALL=(ALL) NOPASSWD: ALL' > "$r/etc/sudoers.d/nitin"
 echo nitin-os > "$r/etc/hostname"

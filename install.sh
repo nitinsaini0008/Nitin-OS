@@ -18,7 +18,7 @@ sha256sum -c SHA256SUMS
 
 if [ "${NITIN_SKIP_PACKAGES:-}" != "1" ]; then
   sudo apt-get update
-  sudo apt-get install -y --no-install-recommends \
+  sudo apt-get install -y -t kali-rolling --no-install-recommends \
     curl wget ca-certificates gnupg sudo iproute2 iputils-ping procps \
     util-linux nano less openssl ufw lynis clamav yara cryptsetup \
     dnsutils pciutils python3 file nmap tcpdump traceroute whois \
@@ -28,7 +28,7 @@ if [ "${NITIN_SKIP_PACKAGES:-}" != "1" ]; then
   echo 'deb [signed-by=/usr/share/keyrings/kali-archive-keyring.gpg] https://http.kali.org/kali kali-rolling main contrib non-free non-free-firmware' | sudo tee /etc/apt/sources.list.d/kali.list >/dev/null
   printf 'Package: *\nPin: release o=Kali\nPin-Priority: 50\n' | sudo tee /etc/apt/preferences.d/kali >/dev/null
   sudo apt-get update
-  sudo apt-get install -y --no-install-recommends \
+  sudo apt-get install -y -t kali-rolling --no-install-recommends \
     metasploit-framework sqlmap hydra john hashcat aircrack-ng nikto \
     gobuster tshark seclists wordlists exploitdb enum4linux smbclient \
     dnsenum whatweb wafw00f impacket-scripts netexec responder || \
