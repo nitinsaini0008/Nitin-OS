@@ -1,0 +1,4 @@
+#!/bin/bash
+export PATH=/usr/local/bin:$PATH
+if [ "${1:-}" = "--help" ]; then echo "nitin-logs"; exit 0; fi
+journalctl -n 50 --no-pager

@@ -1,0 +1,4 @@
+#!/bin/bash
+export PATH=/usr/local/bin:$PATH
+if [ "${1:-}" = "--help" ]; then echo "nitin-security"; exit 0; fi
+sudo ufw status 2>/dev/null || sudo iptables -L -n | head -20; systemctl is-active ssh 2>/dev/null || true

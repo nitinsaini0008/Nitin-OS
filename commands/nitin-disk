@@ -1,0 +1,4 @@
+#!/bin/bash
+export PATH=/usr/local/bin:$PATH
+if [ "${1:-}" = "--help" ]; then echo "nitin-disk"; exit 0; fi
+df -h; lsblk

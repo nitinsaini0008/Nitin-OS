@@ -1,0 +1,4 @@
+#!/bin/bash
+export PATH=/usr/local/bin:$PATH
+if [ "${1:-}" = "--help" ]; then echo "nitin-services"; exit 0; fi
+systemctl list-units --type=service --state=running --no-pager | head -40

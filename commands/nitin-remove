@@ -1,0 +1,4 @@
+#!/bin/bash
+export PATH=/usr/local/bin:$PATH
+if [ "${1:-}" = "--help" ]; then echo "nitin-remove"; exit 0; fi
+[ $# -ge 1 ] || { echo "Use: nitin-remove PACKAGE"; exit 1; }; sudo apt-get remove -y "$@"

@@ -1,0 +1,4 @@
+#!/bin/bash
+export PATH=/usr/local/bin:$PATH
+if [ "${1:-}" = "--help" ]; then echo "nitin-ping"; exit 0; fi
+ping -c 4 "${1:-8.8.8.8}"

@@ -25,13 +25,24 @@ curl -fsSL https://pkg.cloudflare.com/cloudflare-main.gpg -o "$r/usr/share/keyri
 echo 'deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main' > "$r/etc/apt/sources.list.d/cloudflared.list"
 chroot "$r" apt-get update
 # Real Kali defaults: core, Xfce desktop, default tools, live system.
-chroot "$r" apt-get install -y --no-install-recommends linux-image-amd64 live-boot live-boot-initramfs-tools systemd-sysv kali-linux-core kali-desktop-xfce kali-linux-default kali-desktop-live lightdm lightdm-gtk-greeter xserver-xorg xserver-xorg-video-all xserver-xorg-input-all xinit dbus-x11 mesa-utils plymouth plymouth-themes xfce4-terminal qterminal open-vm-tools open-vm-tools-desktop firmware-linux firmware-realtek firmware-iwlwifi firmware-atheros firmware-misc-nonfree bluez pipewire pipewire-pulse wireplumber usbutils pciutils network-manager wpasupplicant mousepad thunar ristretto
+chroot "$r" apt-get install -y --no-install-recommends linux-image-amd64 live-boot live-boot-initramfs-tools systemd-sysv kali-linux-core kali-desktop-xfce kali-linux-default kali-desktop-live lightdm lightdm-gtk-greeter xserver-xorg xserver-xorg-video-all xserver-xorg-input-all xinit dbus-x11 mesa-utils plymouth plymouth-themes xfce4-terminal qterminal open-vm-tools open-vm-tools-desktop firmware-linux firmware-realtek firmware-iwlwifi firmware-atheros firmware-misc-nonfree bluez pipewire pipewire-pulse wireplumber usbutils pciutils network-manager wpasupplicant amass theharvester zaproxy ffuf sleuthkit foremost binwalk libimage-exiftool-perl suricata snort yara fail2ban auditd clamav openvpn wireguard mtr-tiny iperf3 ethtool net-tools gcc g++ make git nodejs npm sqlite3 vim nano evince file-roller galculator xfce4-screenshooter gparted vlc zenity ufw openssh-server mousepad thunar ristretto
 chroot "$r" apt-get install -y --no-install-recommends google-chrome-stable cloudflared kdeconnect ffmpeg burpsuite wireshark gimp code-oss zsh-syntax-highlighting zsh-autosuggestions figlet
 chroot "$r" useradd -m -s /bin/zsh -G sudo,audio,video,plugdev,netdev nitin || true
 echo 'nitin ALL=(ALL) NOPASSWD: ALL' > "$r/etc/sudoers.d/nitin"
 echo 'nitin:nitin' | chroot "$r" chpasswd
-echo nitin-os > "$r/etc/hostname"
-printf '127.0.0.1 localhost\n127.0.1.1 nitin-os\n' > "$r/etc/hosts"
+echo nitinos > "$r/etc/hostname"
+printf '127.0.0.1 localhost\n127.0.1.1 nitinos\n' > "$r/etc/hosts"
+cat > "$r/etc/os-release" <<'EOF'
+PRETTY_NAME="Nitin OS 1.0"
+NAME="Nitin OS"
+VERSION_ID="1.0"
+VERSION="1.0"
+ID=nitinos
+ID_LIKE=debian
+HOME_URL="https://github.com/nitinsaini0008/Nitin-OS"
+EOF
+printf 'Nitin OS 1.0 \n \l
+' > "$r/etc/issue"
 cp VERSION "$r/etc/nitin-version"
 printf '\nWelcome to Nitin OS by Nitin Saini\nRun nitin-help to see commands.\n\n' > "$r/etc/motd"
 install -m 755 commands/nitin-* "$r/usr/local/bin/"
@@ -182,11 +193,11 @@ set menu_color_normal=white/black
 set menu_color_highlight=black/cyan
 set timeout=5
 menuentry "Nitin OS - Live" {
-  linux /live/vmlinuz boot=live components hostname=nitin-os username=nitin console=tty0 console=ttyS0,115200 quiet splash
+  linux /live/vmlinuz boot=live components hostname=nitinos username=nitin console=tty0 console=ttyS0,115200 quiet splash
   initrd /live/initrd
 }
 menuentry "Nitin OS - Live (safe graphics)" {
-  linux /live/vmlinuz boot=live components hostname=nitin-os username=nitin nomodeset console=tty0
+  linux /live/vmlinuz boot=live components hostname=nitinos username=nitin nomodeset console=tty0
   initrd /live/initrd
 }
 GRUB

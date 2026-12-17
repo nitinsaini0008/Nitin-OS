@@ -1,0 +1,4 @@
+#!/bin/bash
+export PATH=/usr/local/bin:$PATH
+if [ "${1:-}" = "--help" ]; then echo "nitin-restore"; exit 0; fi
+echo "Restore: extract your nitin-backup tar.gz file with: tar -xzf FILE -C ~"

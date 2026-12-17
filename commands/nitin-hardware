@@ -1,0 +1,4 @@
+#!/bin/bash
+export PATH=/usr/local/bin:$PATH
+if [ "${1:-}" = "--help" ]; then echo "nitin-hardware"; exit 0; fi
+lscpu; free -h; lsblk; lspci; lsusb
