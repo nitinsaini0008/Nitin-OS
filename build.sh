@@ -114,7 +114,23 @@ EOF
 if [ -d "$r/usr/share/kali-defaults/xfce4" ]; then mkdir -p "$r/home/nitin/.config"; cp -r "$r/usr/share/kali-defaults/xfce4" "$r/home/nitin/.config/" || true; fi
 chroot "$r" chown -R nitin:nitin /home/nitin
 chroot "$r" systemctl mask serial-getty@ttyS0.service || true
-chroot "$r" systemctl enable lightdm NetworkManager nitin-smoke || true
+cat > "$r/etc/systemd/system/nitin-password.service" <<'EOF'
+[Unit]
+Before=lightdm.service display-manager.service
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c "echo nitin:nitin | chpasswd"
+[Install]
+WantedBy=multi-user.target
+EOF
+mkdir -p "$r/etc/lightdm/lightdm-gtk-greeter.conf.d"
+cat > "$r/etc/lightdm/lightdm-gtk-greeter.conf.d/99-nitin.conf" <<'EOF'
+[greeter]
+background=/usr/share/backgrounds/nitin-os.png
+theme-name=Kali-Dark
+icon-theme-name=Flat-Remix-Blue-Dark
+EOF
+chroot "$r" systemctl enable lightdm NetworkManager nitin-smoke nitin-password || true
 chroot "$r" systemctl set-default graphical.target || true
 ln -sf /lib/systemd/system/lightdm.service "$r/etc/systemd/system/display-manager.service"
 mkdir -p "$r/usr/share/plymouth/themes/nitin-os"
