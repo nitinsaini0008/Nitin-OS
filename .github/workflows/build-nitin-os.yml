@@ -54,4 +54,4 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v$GITHUB_RUN_NUMBER" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease --title "Nitin OS v$GITHUB_RUN_NUMBER" --notes "Preview with provisional commands and on-demand headless Chrome. Download all parts, SHA256SUMS and Merge.bat together. Run Merge.bat on Windows. Live sessions use automatic local login with passwordless sudo." Nitin-OS.iso.part* SHA256SUMS Merge.bat
+          gh release create "v$GITHUB_RUN_NUMBER" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Nitin OS v$GITHUB_RUN_NUMBER" --notes "Terminal-only Debian live system with headless Chrome and Cloudflared. Download all parts, SHA256SUMS and Merge.bat together. Run Merge.bat on Windows. Live sessions use automatic local login with passwordless sudo." Nitin-OS.iso.part* SHA256SUMS Merge.bat
