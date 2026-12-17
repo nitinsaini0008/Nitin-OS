@@ -53,5 +53,7 @@ test -f /etc/lightdm/lightdm-gtk-greeter.conf.d/99-nitin.conf
 grep -q nitin-os.png /etc/lightdm/lightdm-gtk-greeter.conf.d/99-nitin.conf
 command -v vmware-toolbox-cmd >/dev/null || command -v vmtoolsd >/dev/null
 echo NITIN_KEYBOARD_OK
+for cmd in lsusb lspci nmcli bluetoothctl; do command -v "$cmd" >/dev/null || { echo "MISSING $cmd"; exit 1; }; done
+echo NITIN_HARDWARE_OK
 echo NITIN_ALL_OK
 echo NITIN_BOOT_OK
