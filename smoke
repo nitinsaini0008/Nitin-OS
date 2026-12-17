@@ -13,7 +13,8 @@ for name in $(nitin-help); do
   case "$name" in
     nitin-hash) sudo -u nitin "$name" /etc/hostname > check ;;
     nitin-verify) sudo -u nitin "$name" check ;;
-    nitin-chrome|nitin-update) sudo -u nitin "$name" --help ;;
+    nitin-chrome) sudo -u nitin "$name" --version ;;
+    nitin-update) sudo -u nitin "$name" --help ;;
     nitin-tunnel) sudo -u nitin "$name" --version ;;
     *) sudo -u nitin "$name" >/dev/null ;;
   esac

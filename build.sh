@@ -14,7 +14,10 @@ echo 'deb https://security.debian.org/debian-security trixie-security main' >> "
 curl -fsSL https://pkg.cloudflare.com/cloudflare-main.gpg -o "$r/usr/share/keyrings/cloudflare-main.gpg"
 echo 'deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main' > "$r/etc/apt/sources.list.d/cloudflared.list"
 chroot "$r" apt-get update
-chroot "$r" apt-get install -y --no-install-recommends linux-image-amd64 live-boot live-boot-initramfs-tools systemd-sysv dbus sudo locales network-manager iproute2 iputils-ping procps less nano curl wget openssl ufw lynis clamav yara cryptsetup gnupg dnsutils cloudflared pciutils python3 file kmod
+curl -fsSL https://dl.google.com/linux/linux_signing_key.pub -o "$r/usr/share/keyrings/google-chrome.asc"
+echo 'deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome.asc] https://dl.google.com/linux/chrome/deb/ stable main' > "$r/etc/apt/sources.list.d/google-chrome.list"
+chroot "$r" apt-get update
+chroot "$r" apt-get install -y --no-install-recommends linux-image-amd64 live-boot live-boot-initramfs-tools systemd-sysv dbus sudo locales network-manager iproute2 iputils-ping procps less nano curl wget openssl ufw lynis clamav yara cryptsetup gnupg google-chrome-stable dnsutils cloudflared pciutils python3 file kmod nmap tcpdump traceroute whois netcat-openbsd
 chroot "$r" useradd -m -s /bin/bash -G sudo nitin
 echo 'nitin ALL=(ALL) NOPASSWD: ALL' > "$r/etc/sudoers.d/nitin"
 echo nitin-os > "$r/etc/hostname"
@@ -58,9 +61,3 @@ menuentry "Nitin OS | Live amd64" {
 GRUB
 grub-mkrescue -o Nitin-OS.iso iso
 
-# Exercise Google's installer only in a throwaway copy after packaging.
-mount -t proc proc "$r/proc"
-mount --rbind /dev "$r/dev"
-mount -t sysfs sysfs "$r/sys"
-chroot "$r" sudo -Hu nitin /usr/local/bin/nitin-chrome install
-chroot "$r" sudo -Hu nitin /usr/local/bin/nitin-chrome --version
