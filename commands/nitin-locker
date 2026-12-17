@@ -1,0 +1,28 @@
+#!/bin/bash
+# Use: nitin-locker lock FILE | nitin-locker unlock FILE.locked
+action="${1:-}"
+file="${2:-}"
+if [ -z "$action" ] || [ -z "$file" ]; then
+  echo "Use: nitin-locker lock FILE"
+  echo "Use: nitin-locker unlock FILE.locked"
+  exit 1
+fi
+pass="${NITIN_LOCKER_PASSWORD:-}"
+if [ -z "$pass" ]; then
+  read -rsp "Password: " pass; echo
+fi
+case "$action" in
+  lock)
+    openssl enc -aes-256-cbc -pbkdf2 -salt -in "$file" -out "$file.locked" -pass "pass:$pass"
+    echo "Locked: $file.locked"
+    ;;
+  unlock)
+    out="${file%.locked}"
+    openssl enc -d -aes-256-cbc -pbkdf2 -in "$file" -out "$out" -pass "pass:$pass"
+    echo "Unlocked: $out"
+    ;;
+  *)
+    echo "Use: nitin-locker lock FILE | nitin-locker unlock FILE.locked"
+    exit 1
+    ;;
+esac

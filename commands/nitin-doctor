@@ -1,0 +1,19 @@
+#!/bin/bash
+echo "Nitin OS Doctor - Full PC Check"
+echo
+echo "Disk:"
+df -h / | tail -1
+echo
+echo "Memory:"
+free -h | head -2
+echo
+echo "Failed services:"
+systemctl --failed --no-legend 2>/dev/null || echo "None found."
+echo
+echo "Network:"
+ip -br addr | head -5
+echo
+echo "Tools:"
+nitin-tools | grep -c installed | xargs echo "Installed tools:"
+echo
+echo "Doctor check done."

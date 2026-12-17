@@ -1,0 +1,12 @@
+#!/bin/bash
+if ! command -v nmcli >/dev/null 2>&1; then
+  echo "WiFi tool not found."
+  exit 0
+fi
+if [ -n "${1:-}" ]; then
+  sudo nmcli -s connection show "$1" 2>/dev/null | grep -i 'psk' || echo "No saved password for $1."
+else
+  echo "Saved WiFi networks:"
+  nmcli -t -f NAME,TYPE connection show 2>/dev/null | grep -i wireless | cut -d: -f1 || echo "No saved WiFi found."
+  echo "Use: nitin-wifi NETWORK-NAME  (shows saved password)"
+fi

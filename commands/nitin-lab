@@ -1,0 +1,13 @@
+#!/bin/bash
+lab="$HOME/nitin-lab"
+mkdir -p "$lab"
+cat > "$lab/README.txt" <<'EOF'
+Nitin OS Practice Lab
+1. Run nitin-scan 127.0.0.1
+2. Run nitin-net and find your IP address.
+3. Lock a file with nitin-locker.
+4. Back up this folder with nitin-backup.
+5. Run nitin-doctor and read the report.
+EOF
+echo "Practice lab ready: $lab"
+cat "$lab/README.txt"

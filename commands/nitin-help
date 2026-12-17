@@ -1,20 +1,22 @@
 #!/bin/bash
+echo "Nitin OS - All Commands"
+echo
 cat <<'EOF'
-nitin-help     [Show all commands]
-nitin-info     [Show system information]
-nitin-net      [Show network information]
-nitin-tools    [Show installed tools]
-nitin-scan     [Scan a host with Nmap]
-nitin-firewall [Show firewall status]
-nitin-hash     [Make SHA-256 hash of a file]
-nitin-verify   [Check SHA-256 hashes from a file]
-nitin-backup   [Back up a folder]
-nitin-clean    [Clean cache and temp files]
-nitin-theme    [Change terminal theme color]
-nitin-chrome   [Use headless Chrome]
-nitin-tunnel   [Use Cloudflared tunnel]
-nitin-update   [Update Nitin OS commands]
-nitin-version  [Show Nitin OS version]
-nitin-cpu      [Show CPU information]
-nitin-memory   [Show memory usage]
+nitin-help    (show all commands)
+nitin-info    (show system information)
+nitin-net     (show network information)
+nitin-netfix  (fix internet problems)
+nitin-wifi    (show saved WiFi networks)
+nitin-speed   (check internet speed)
+nitin-scan    (scan a host with Nmap)
+nitin-tools   (show installed tools)
+nitin-lab     (open the practice lab)
+nitin-locker  (lock files with a password)
+nitin-backup  (back up a folder)
+nitin-clean   (clean junk, make PC light and fast)
+nitin-doctor  (full PC check and repair tips)
+nitin-ghost   (hide your identity on the net)
+nitin-theme   (change terminal theme color)
+nitin-update  (update Nitin OS commands)
+nitin-version (show Nitin OS version)
 EOF

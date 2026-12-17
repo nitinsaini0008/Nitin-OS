@@ -1,0 +1,12 @@
+#!/bin/bash
+echo "Fixing internet..."
+sudo systemctl restart NetworkManager 2>/dev/null || echo "NetworkManager restart skipped."
+sudo resolvectl flush-caches 2>/dev/null || true
+ip -br addr
+gateway="$(ip route | awk '/default/ {print $3; exit}')"
+if [ -n "$gateway" ]; then
+  ping -c 2 -W 2 "$gateway" || echo "Gateway not reachable."
+else
+  echo "No gateway found. Check cable or WiFi."
+fi
+echo "Netfix done."

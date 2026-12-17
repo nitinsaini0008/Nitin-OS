@@ -5,7 +5,7 @@ apt-get update
 apt-get install -y debootstrap ca-certificates squashfs-tools grub-pc-bin grub-efi-amd64-bin grub-common mtools xorriso dosfstools curl sudo file
 # Test installer and cumulative update before building.
 NITIN_SKIP_PACKAGES=1 bash install.sh
-test "$(nitin-help | wc -l)" = 17
+test "$(nitin-help | grep -c '^nitin-')" = 17
 bash test-update.sh
 r=/tmp/rootfs
 rm -rf "$r" iso

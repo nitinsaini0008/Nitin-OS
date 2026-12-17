@@ -1,0 +1,14 @@
+#!/bin/bash
+echo "Ghost mode: hiding your identity on the net."
+# Clear terminal history files.
+rm -f "$HOME/.bash_history" "$HOME/.zsh_history" 2>/dev/null || true
+history -c 2>/dev/null || true
+echo "Terminal history cleared."
+ip="$(curl -s --max-time 5 https://api.ipify.org 2>/dev/null || true)"
+if [ -n "$ip" ]; then
+  echo "Your public IP right now: $ip"
+  echo "Use a VPN or Tor to hide this IP."
+else
+  echo "No internet. Your IP is not visible right now."
+fi
+echo "Ghost tips: use VPN, private browser mode, and nitin-clean after work."
