@@ -1,18 +1,8 @@
-# 👑 Nitin OS — Kali-Style Desktop
+# Nitin OS 1.0
 
-Nitin OS is a cybersecurity operating system by **Nitin Kumar Saini**. Full Kali-style desktop, all default tools, plus your own `nitin-` commands and extra apps like Google Chrome.
+Nitin OS is a cybersecurity operating system by **Nitin Kumar Saini**. Full Kali-style desktop with all default Kali tools, plus 62 easy `nitin-` commands, premium Nitin branding, and top apps ready on the desktop.
 
-## 📸 Screenshots
-
-![Nitin OS desktop](screenshots/Screenshot__94.png)
-
-![Nitin OS applications menu](screenshots/Screenshot__95.png)
-
-![Nitin OS terminal commands part 1](screenshots/Screenshot__96.png)
-
-![Nitin OS terminal commands part 2](screenshots/Screenshot__97.png)
-
-## ⬇️ Download Nitin OS — Simple Steps
+## Download — Simple Steps
 
 1. Download all files and keep them in **one folder**:
    - [Part 1 — Nitin-OS.iso.part000](https://github.com/nitinsaini0008/Nitin-OS/releases/latest/download/Nitin-OS.iso.part000)
@@ -25,38 +15,17 @@ Nitin OS is a cybersecurity operating system by **Nitin Kumar Saini**. Full Kali
 
 **Login:** username `nitin` · password `nitin`
 
-One OS, two modes:
+## What is inside
 
-- **Windows Mode** — a clean Windows-like look
-- **Kali Mode** — full Kali-style desktop, all tools, dark theme
-
-Change the mode with one command: `nitin-windows` | `nitin-kali`
-
-## ⭐ Nitin OS Special Features
-
-- `nitin-help` (see all commands)
-- `nitin-netfix` (fix internet problems)
-- `nitin-history` (save all commands in one txt file)
-- Google Chrome (pre-installed)
-- `nitin-phone` (connect phone without cable)
-- `nitin-locker` (lock your file with a password)
-- `nitin-start-recording` / `nitin-stop-recording` (record your screen)
-- `nitin-guest` (open guest mode)
-- `nitin-clean` (make PC light and fast)
-- `nitin-wifi` (show WiFi details)
-- `nitin-recover` (bring back a deleted file)
-- `nitin-error` (find and fix system errors)
-- `nitin-scan` (scan any file or folder for threats)
-- `nitin-backup` (backup your files)
-- `nitin-update` (update everything with one command)
-- `nitin-firewall` (turn on the firewall)
-- `nitin-password` (make a strong password)
-- `nitin-dark` (dark mode for eyes)
-- `nitin-speed` (check internet speed)
-- `nitin-battery` (battery health check)
-- `nitin-report` (full PC report)
-- `nitin-sos` (emergency help)
-
-Run `nitin-help` to see all commands.
+- **62 `nitin-` commands** — run `nitin-help` to see every command with its meaning. Examples: `nitin-vpn`, `nitin-ghost`, `nitin-ip`, `nitin-scan`, `nitin-locker`, `nitin-report`, `nitin-siem`, `nitin-netfix`.
+- **`nitin-vpn` country menu** — choose USA, Germany, Russia, Canada, Japan, Korea or Thailand. Note: free servers change all the time, so Germany/Russia servers may not be available every time; the command tells you honestly which countries are available.
+- **Desktop apps ready** — WhatsApp, YouTube, Chrome, VLC, Telegram, Spotify, Muse, VS Code, Burp Suite, Wireshark, Metasploit, Aircrack-ng, Nmap, Report Maker and Nitin SIEM. All other apps are in the applications menu.
+- **Ethical hacking tools inbuilt** — Burp Suite, Aircrack-ng, John, Hydra, SQLMap, Nikto, Gobuster, Metasploit, Suricata and Snort (IDS/IPS), plus all default Kali tools. `git clone` also works.
+- **Strong wordlist included** — rockyou password list at `/usr/share/wordlists/rockyou.txt`.
+- **Premium Nitin branding** — Nitin logo login screen, desktop wallpaper and 12 logo wallpapers.
+- **Fast and clean boot** — power on, straight to the login screen.
+- **Report Maker** — enter your data and get a full professional report.
+- **Nitin SIEM** — failed logins, system errors, IDS alerts and listening ports in one place.
+- **Two modes** — `nitin-windows` for a Windows-like look, `nitin-kali` for the full Kali-style desktop.
 
 *By Nitin Kumar Saini*
