@@ -42,11 +42,12 @@ country_code() {
 }
 
 # Interactive country menu (only when run in a real terminal).
+# Menu goes to stderr: stdout is captured as the chosen country code.
 choose_country() {
-  echo "Choose a country for your free VPN:"
-  echo "  1) USA        2) Germany    3) Russia     4) Canada"
-  echo "  5) Japan      6) Korea      7) Thailand   8) Any country"
-  printf "Type number or country name: "
+  echo "Choose a country for your free VPN:" >&2
+  echo "  1) USA        2) Germany    3) Russia     4) Canada" >&2
+  echo "  5) Japan      6) Korea      7) Thailand   8) Any country" >&2
+  printf "Type number or country name: " >&2
   local choice; read -r choice || return 1
   case "$choice" in
     1) echo US ;; 2) echo DE ;; 3) echo RU ;; 4) echo CA ;;
@@ -64,6 +65,15 @@ import json,sys
 try:
     d=json.load(sys.stdin)
     print(d["ip"], d.get("country_name","?"), "("+d.get("country_code","?")+")")
+except Exception:
+    pass' 2>/dev/null)"
+  if [ -n "$out" ]; then echo "$out"; return; fi
+  json="$(curl -s --max-time 10 "https://ip-api.com/json/?fields=query,country,countryCode" 2>/dev/null)"
+  out="$(printf '%s' "$json" | python3 -c '
+import json,sys
+try:
+    d=json.load(sys.stdin)
+    print(d["query"], d.get("country","?"), "("+d.get("countryCode","?")+")")
 except Exception:
     pass' 2>/dev/null)"
   if [ -n "$out" ]; then echo "$out"; return; fi
@@ -106,7 +116,9 @@ SAFE = {"dev","proto","remote","cipher","data-ciphers","data-ciphers-fallback",
         "auth","resolv-retry","nobind","persist-key","persist-tun","client",
         "verb","remote-cert-tls","tls-version-min","key-direction","comp-lzo",
         "compress","tun-mtu","mssfix","sndbuf","rcvbuf","connect-retry",
-        "connect-timeout","ping","ping-restart","inactive","explicit-exit-notify"}
+        "connect-timeout","ping","ping-restart","inactive","explicit-exit-notify",
+        "tls-client","verify-x509-name","ns-cert-type","reneg-sec","float",
+        "auth-retry","tls-timeout","hand-window","tran-window","mute-replay-warnings"}
 BLOCKS = {"ca","cert","key","tls-auth","tls-crypt","tls-crypt-v2","extra-certs"}
 def sanitize(cfg):
     out, block = [], None
@@ -126,14 +138,30 @@ def sanitize(cfg):
         if parts[0] in SAFE:
             if parts[0] == "dev":
                 line = "dev tun"
+            if parts[0] == "resolv-retry":
+                line = "resolv-retry 5"
             if parts[0] == "remote" and not re.match(r"^[\w.\-]+ \d{1,5}( (udp|tcp))?$", line[7:]):
                 return None
             out.append(line)
     text = "\n".join(out) + "\n"
     if "remote " not in text or "<ca>" not in text:
         return None
+    # VPN Gate REQUIRES username/password (vpn/vpn). The old sanitize
+    # stripped auth-user-pass, so every server rejected the login.
+    # Point it at our own credentials file, never a path from the config.
+    text += "auth-user-pass %s\n" % os.path.join(state, "auth.txt")
+    # OpenVPN 2.6: allow the CBC cipher VPN Gate servers use.
+    if "data-ciphers" not in text:
+        text += "data-ciphers AES-256-GCM:AES-128-GCM:AES-128-CBC:AES-256-CBC\n"
+        text += "data-ciphers-fallback AES-128-CBC\n"
+    if "proto tcp" in text:
+        # explicit-exit-notify is UDP-only; OpenVPN refuses it on TCP.
+        text = "\n".join(l for l in text.splitlines()
+                         if not l.startswith("explicit-exit-notify")) + "\n"
+        text = text.replace("proto tcp\n", "proto tcp-client\n")
     # Route all traffic through the VPN and stop IPv6 leaking outside it.
     text += "redirect-gateway def1\nblock-ipv6\nauth-nocache\n"
+    text += "connect-retry 2 5\nresolv-retry 5\n"
     return text
 
 rows = []
@@ -146,13 +174,15 @@ if want:
             or r[5].lower().startswith(want)]
 if not rows:
     sys.exit(2)
-def score(r):
-    try: return int(r[2])
-    except ValueError: return 0
-rows.sort(key=score, reverse=True)
+def num(r, i):
+    try: return int(r[i])
+    except (ValueError, IndexError): return 0
+# Best first: low ping, high speed, fewer sessions. Mix UDP and TCP
+# servers so a UDP-blocking network still gets a TCP chance.
+rows.sort(key=lambda r: (num(r, 3) or 9999, -num(r, 4), num(r, 7)))
 n = 0
 for r in rows:
-    if n >= 3:
+    if n >= 8:
         break
     try:
         cfg = base64.b64decode(r[-1]).decode("utf-8", "replace")
@@ -194,6 +224,8 @@ cmd_on() {
     return 1
   fi
   rm -f "$STATE"/try*.ovpn "$STATE"/try*.info
+  # VPN Gate login is vpn / vpn for every volunteer server.
+  printf 'vpn\nvpn\n' > "$STATE/auth.txt"; chmod 600 "$STATE/auth.txt"
   local count
   count="$(pick_servers "$country")"
   if [ -z "$count" ] || [ "$count" = "0" ]; then
@@ -214,13 +246,17 @@ cmd_on() {
       continue
     fi
     local waited=0
-    while [ "$waited" -lt 45 ]; do
+    while [ "$waited" -lt 40 ]; do
       if grep -q "Initialization Sequence Completed" "$LOG" 2>/dev/null; then break; fi
+      # Dead/rejecting server: fail fast, try the next one sooner.
+      if grep -qE "AUTH_FAILED|TLS Error|VERIFY ERROR|Connection reset|Cannot resolve|Network is unreachable" "$LOG" 2>/dev/null && [ "$waited" -gt 5 ]; then break; fi
       if [ -z "$(vpn_pid)" ] && [ "$waited" -gt 3 ]; then break; fi
       sleep 1; waited=$((waited + 1))
     done
     if ! grep -q "Initialization Sequence Completed" "$LOG" 2>/dev/null; then
-      echo "  Server did not connect. Trying next..."
+      echo "  Server did not connect. Reason from log:"
+      grep -E "AUTH_FAILED|TLS|VERIFY|reset|resolve|unreachable|ERROR|Options error" "$LOG" 2>/dev/null | tail -3 | sed 's/^/    /'
+      echo "  Trying next..."
       [ -n "$(vpn_pid)" ] && sudo kill "$(vpn_pid)" 2>/dev/null
       sleep 1
       continue
@@ -233,7 +269,12 @@ cmd_on() {
       sudo resolvectl domain "$tun" '~.' 2>/dev/null || true
     fi
     sleep 2
-    local after; after="$(public_ip)"
+    local after="" try_ip
+    for try_ip in 1 2 3; do
+      after="$(public_ip)"
+      [ -n "$after" ] && break
+      sleep 3
+    done
     if [ -z "$after" ]; then
       echo "  Tunnel is up but IP check failed (no reply). Not calling this connected."
       sudo kill "$(vpn_pid)" 2>/dev/null; sleep 1
