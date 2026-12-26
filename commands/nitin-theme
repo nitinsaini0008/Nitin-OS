@@ -1,9 +1,30 @@
 #!/bin/bash
-if [ "${1:-}" = "--help" ]; then echo "nitin-theme  (change terminal theme color)"; exit 0; fi
+# Sets terminal prompt color for new terminals (zsh + bash).
+if [ "${1:-}" = "--help" ]; then echo "nitin-theme [green|blue|purple|default]  (change terminal theme color)"; exit 0; fi
 theme_file="$HOME/.nitin-theme"
 case "${1:-}" in
   green|blue|purple|default)
     echo "$1" > "$theme_file"
+    case "$1" in
+      green)  zc=green;  bc='\[\e[32m\]' ;;
+      blue)   zc=blue;   bc='\[\e[34m\]' ;;
+      purple) zc=magenta; bc='\[\e[35m\]' ;;
+      default) zc=cyan;  bc='\[\e[36m\]' ;;
+    esac
+    for rc in "$HOME/.zshrc" "$HOME/.bashrc"; do
+      touch "$rc"
+      # Remove old nitin-theme block, then add the new one.
+      sed -i '/# nitin-theme start/,/# nitin-theme end/d' "$rc"
+      {
+        echo "# nitin-theme start"
+        if [ "$rc" = "$HOME/.zshrc" ]; then
+          echo "PROMPT='%F{$zc}┌──(%F{blue}%n㉿%m%F{$zc})-[%F{white}%~%F{$zc}]'\$'\\n''%F{$zc}└─%F{blue}\$%f '"
+        else
+          echo "PS1='${bc}\\u@\\h:\\w\\\$\\[\\e[0m\\] '"
+        fi
+        echo "# nitin-theme end"
+      } >> "$rc"
+    done
     echo "Theme set to $1. Open a new terminal to see it."
     ;;
   "")

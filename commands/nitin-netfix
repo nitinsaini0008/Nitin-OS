@@ -1,13 +1,21 @@
 #!/bin/bash
 if [ "${1:-}" = "--help" ]; then echo "nitin-netfix  (fix internet problems)"; exit 0; fi
 echo "Fixing internet..."
-sudo systemctl restart NetworkManager 2>/dev/null || echo "NetworkManager restart skipped."
+if command -v systemctl >/dev/null 2>&1; then
+  sudo systemctl restart NetworkManager 2>/dev/null || echo "NetworkManager restart skipped (not running?)."
+fi
 sudo resolvectl flush-caches 2>/dev/null || true
-ip -br addr
-gateway="$(ip route | awk '/default/ {print $3; exit}')"
+sleep 2
+ip -br addr 2>/dev/null || hostname -I
+gateway="$(ip route 2>/dev/null | awk '/default/ {print $3; exit}')"
 if [ -n "$gateway" ]; then
-  ping -c 2 -W 2 "$gateway" || echo "Gateway not reachable."
+  ping -c 2 -W 2 "$gateway" >/dev/null 2>&1 && echo "Gateway reachable: $gateway" || echo "Gateway not reachable: $gateway"
 else
   echo "No gateway found. Check cable or WiFi."
+fi
+if curl -s --max-time 5 -o /dev/null https://example.com 2>/dev/null; then
+  echo "Internet is working."
+else
+  echo "Internet still not working. Check WiFi/cable, then run nitin-net."
 fi
 echo "Netfix done."

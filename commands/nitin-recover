@@ -1,11 +1,20 @@
 #!/bin/bash
-if [ "${1:-}" = "--help" ]; then echo "nitin-recover  (bring back a deleted file)"; exit 0; fi
+if [ "${1:-}" = "--help" ]; then echo "nitin-recover [FILE-NAME]  (bring back a deleted file from Trash)"; exit 0; fi
 trash="$HOME/.local/share/Trash/files"
-if [ "${1:-}" = "--help" ] || [ -z "${1:-}" ]; then
+if [ -z "${1:-}" ]; then
   echo "Deleted files in Trash:"
-  ls -1 "$trash" 2>/dev/null || echo "Trash empty hai."
+  ls -1 "$trash" 2>/dev/null | grep . || echo "Trash empty hai."
   echo "Bring back: nitin-recover FILE-NAME"
   exit 0
 fi
-if [ -e "$trash/$1" ]; then mv "$trash/$1" "$HOME/"; echo "Recovered to Home: $1";
-else echo "File Trash me nahi mili: $1"; exit 1; fi
+name="$(basename "$1")"
+if [ ! -e "$trash/$name" ]; then
+  echo "File Trash me nahi mili: $name"; exit 1
+fi
+dest="$HOME/$name"
+if [ -e "$dest" ]; then
+  dest="$HOME/${name%.*}-recovered-$(date +%H%M%S).${name##*.}"
+  [ "$dest" = "$HOME/$name" ] && dest="$HOME/$name-recovered-$(date +%H%M%S)"
+  echo "Home me same naam ki file hai, is naam se save kar raha hu:"
+fi
+mv "$trash/$name" "$dest" && echo "Recovered: $dest"

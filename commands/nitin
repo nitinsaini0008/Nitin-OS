@@ -1,4 +1,4 @@
 #!/bin/bash
-export PATH=/usr/local/bin:$PATH
 if [ "${1:-}" = "--help" ]; then echo "nitin  (show all commands)"; exit 0; fi
-nitin-help
+dir="$(cd "$(dirname "$0")" && pwd)"
+if [ -x "$dir/nitin-help" ]; then exec "$dir/nitin-help"; else exec nitin-help; fi

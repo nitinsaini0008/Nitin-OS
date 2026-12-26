@@ -1,9 +1,13 @@
 #!/bin/bash
 if [ "${1:-}" = "--help" ]; then echo "nitin-version  (show Nitin OS version)"; exit 0; fi
-if [ -f /etc/nitin-version ]; then
-  cat /etc/nitin-version
-elif [ -f "$HOME/.nitin-version" ]; then
-  cat "$HOME/.nitin-version"
+v=""
+[ -f /etc/nitin-version ] && v="$(cat /etc/nitin-version)"
+[ -z "$v" ] && [ -f "$HOME/.nitin-version" ] && v="$(cat "$HOME/.nitin-version")"
+if [ -n "$v" ]; then
+  case "$v" in
+    "Nitin OS"*) echo "$v" ;;
+    *) echo "Nitin OS $v" ;;
+  esac
 else
   echo "Nitin OS (version file missing - run nitin-update)"
 fi

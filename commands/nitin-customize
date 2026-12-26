@@ -1,3 +1,6 @@
 #!/bin/bash
 if [ "${1:-}" = "--help" ]; then echo "nitin-customize  (wallpaper, theme and look settings)"; exit 0; fi
-if [ -n "${DISPLAY:-}" ]; then xfce4-appearance-settings >/dev/null 2>&1 & echo "Appearance settings opened."; else echo "Run this from the desktop terminal."; fi
+if [ -z "${DISPLAY:-}" ]; then echo "Run this from the desktop terminal."; exit 0; fi
+command -v xfce4-appearance-settings >/dev/null 2>&1 || { echo "Appearance settings tool not found."; exit 1; }
+xfce4-appearance-settings >/dev/null 2>&1 &
+echo "Appearance settings opened."

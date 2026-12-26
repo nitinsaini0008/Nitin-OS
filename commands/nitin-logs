@@ -1,4 +1,9 @@
 #!/bin/bash
-export PATH=/usr/local/bin:$PATH
 if [ "${1:-}" = "--help" ]; then echo "nitin-logs  (show system logs)"; exit 0; fi
-journalctl -n 50 --no-pager
+if command -v journalctl >/dev/null 2>&1 && journalctl -n 50 --no-pager 2>/dev/null | grep -q .; then
+  journalctl -n 50 --no-pager 2>/dev/null
+elif [ -r /var/log/syslog ]; then
+  tail -50 /var/log/syslog
+else
+  echo "No logs readable. Try: sudo journalctl -n 50"
+fi

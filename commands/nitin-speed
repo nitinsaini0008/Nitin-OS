@@ -3,8 +3,7 @@ if [ "${1:-}" = "--help" ]; then echo "nitin-speed  (check internet speed)"; exi
 echo "Checking internet speed..."
 url="https://speed.cloudflare.com/__down?bytes=10000000"
 result="$(curl -o /dev/null -s -w '%{speed_download}' --max-time 20 "$url" 2>/dev/null || echo 0)"
-if [ "$result" = "0" ] || [ -z "$result" ]; then
-  echo "No internet connection."
-  exit 0
-fi
-awk -v s="$result" 'BEGIN { printf "Download speed: %.2f Mbps\n", s*8/1000000 }'
+awk -v s="$result" 'BEGIN {
+  if (s+0 <= 0) { print "No internet connection."; exit 0 }
+  printf "Download speed: %.2f Mbps\n", s*8/1000000
+}'

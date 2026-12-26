@@ -1,4 +1,13 @@
 #!/bin/bash
-if [ "${1:-}" = "--help" ]; then echo "nitin-tunnel  (use Cloudflared tunnel)"; exit 0; fi
-if [ "${1:-}" = "--help" ]; then echo "nitin-tunnel tunnel --url http://localhost:8080"; cloudflared --help | head -20; exit 0; fi
+if [ "${1:-}" = "--help" ]; then
+  echo "nitin-tunnel tunnel --url http://localhost:8080  (use Cloudflared tunnel)"
+  command -v cloudflared >/dev/null 2>&1 && cloudflared --help 2>/dev/null | head -10
+  exit 0
+fi
+command -v cloudflared >/dev/null 2>&1 || { echo "cloudflared not found. Install: sudo apt install cloudflared"; exit 1; }
+if [ $# -eq 0 ]; then
+  echo "Use: nitin-tunnel tunnel --url http://localhost:8080"
+  echo "Easy way to share a folder: nitin-live"
+  exit 0
+fi
 exec cloudflared "$@"

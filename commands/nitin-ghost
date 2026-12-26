@@ -1,15 +1,45 @@
 #!/bin/bash
-if [ "${1:-}" = "--help" ]; then echo "nitin-ghost  (hide your identity on the net)"; exit 0; fi
-echo "Ghost mode: hiding your identity on the net."
-# Clear terminal history files.
-rm -f "$HOME/.bash_history" "$HOME/.zsh_history" 2>/dev/null || true
-history -c 2>/dev/null || true
-echo "Terminal history cleared."
-ip="$(curl -s --max-time 5 https://api.ipify.org 2>/dev/null || true)"
-if [ -n "$ip" ]; then
-  echo "Your public IP right now: $ip"
-  echo "Use a VPN or Tor to hide this IP."
-else
-  echo "No internet. Your IP is not visible right now."
-fi
-echo "Ghost tips: use VPN, private browser mode, and nitin-clean after work."
+# nitin-ghost - real ghost mode: clear local history AND hide your public
+# IP behind a free other-country VPN (nitin-vpn). IP change is verified
+# by nitin-vpn before it says CONNECTED - never faked.
+#   nitin-ghost on [country]   history clear + VPN on (menu if no country)
+#   nitin-ghost off            VPN off
+#   nitin-ghost                status + clear history
+export PATH=/usr/local/bin:$PATH
+SELF_DIR="$(cd "$(dirname "$0")" && pwd)"
+VPN="$SELF_DIR/nitin-vpn"
+[ -x "$VPN" ] || VPN="nitin-vpn"
+
+clear_history() {
+  rm -f "$HOME/.bash_history" "$HOME/.zsh_history" 2>/dev/null || true
+  history -c 2>/dev/null || true
+  echo "Terminal history cleared."
+}
+
+case "${1:-status}" in
+  --help|-h)
+    echo "nitin-ghost on [country]  (clear history + hide IP with free VPN)"
+    echo "nitin-ghost off           (VPN off)"
+    echo "nitin-ghost               (status + clear history)" ;;
+  on)
+    echo "Ghost mode ON: clearing history, then hiding your IP..."
+    clear_history
+    shift
+    if "$VPN" on "${1:-}"; then
+      echo "Ghost mode is ON. Websites now see the VPN country IP, not yours."
+      echo "Turn off: nitin-ghost off"
+    else
+      echo "Ghost mode could NOT hide your IP (VPN failed above)."
+      echo "Your real IP is still visible. Try: nitin-vpn countries"
+      exit 1
+    fi ;;
+  off)
+    "$VPN" off
+    echo "Ghost mode OFF." ;;
+  status|"")
+    clear_history
+    "$VPN" status
+    echo "Hide your IP: nitin-ghost on        (choose country)"
+    echo "          or: nitin-ghost on japan" ;;
+  *) echo "Use: nitin-ghost on [country] | nitin-ghost off | nitin-ghost"; exit 1 ;;
+esac

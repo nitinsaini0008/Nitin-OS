@@ -26,7 +26,7 @@ curl -fsSL https://pkg.cloudflare.com/cloudflare-main.gpg -o "$r/usr/share/keyri
 echo 'deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main' > "$r/etc/apt/sources.list.d/cloudflared.list"
 chroot "$r" apt-get update
 # Real Kali defaults: core, Xfce desktop, default tools, live system.
-chroot "$r" apt-get install -y --no-install-recommends linux-image-amd64 live-boot live-boot-initramfs-tools systemd-sysv kali-linux-core kali-desktop-xfce kali-linux-default kali-desktop-live lightdm lightdm-gtk-greeter xserver-xorg xserver-xorg-video-all xserver-xorg-input-all xinit dbus-x11 mesa-utils plymouth plymouth-themes xfce4-terminal qterminal open-vm-tools open-vm-tools-desktop firmware-linux firmware-realtek firmware-iwlwifi firmware-atheros firmware-misc-nonfree bluez pipewire pipewire-pulse wireplumber usbutils pciutils network-manager wpasupplicant amass theharvester ffuf sleuthkit foremost binwalk libimage-exiftool-perl suricata snort yara fail2ban auditd openvpn wireguard mtr-tiny iperf3 ethtool net-tools gcc g++ make git nodejs npm sqlite3 vim nano evince file-roller galculator xfce4-screenshooter gparted vlc zenity ufw openssh-server mousepad thunar ristretto
+chroot "$r" apt-get install -y --no-install-recommends linux-image-amd64 live-boot live-boot-initramfs-tools systemd-sysv kali-linux-core kali-desktop-xfce kali-linux-default kali-desktop-live lightdm lightdm-gtk-greeter greybird-gtk-theme fonts-cantarell tor xserver-xorg xserver-xorg-video-all xserver-xorg-input-all xinit dbus-x11 mesa-utils plymouth plymouth-themes xfce4-terminal qterminal open-vm-tools open-vm-tools-desktop firmware-linux firmware-realtek firmware-iwlwifi firmware-atheros firmware-misc-nonfree bluez pipewire pipewire-pulse wireplumber usbutils pciutils network-manager wpasupplicant amass theharvester ffuf sleuthkit foremost binwalk libimage-exiftool-perl suricata snort yara fail2ban auditd openvpn wireguard mtr-tiny iperf3 ethtool net-tools gcc g++ make git nodejs npm sqlite3 vim nano evince file-roller galculator xfce4-screenshooter gparted vlc zenity ufw openssh-server mousepad thunar ristretto
 chroot "$r" apt-get install -y --no-install-recommends google-chrome-stable cloudflared kdeconnect ffmpeg burpsuite wireshark gimp code-oss zsh-syntax-highlighting zsh-autosuggestions figlet
 chroot "$r" useradd -m -s /bin/zsh -G sudo,audio,video,plugdev,netdev nitin || true
 echo 'nitin ALL=(ALL) NOPASSWD: ALL' > "$r/etc/sudoers.d/nitin"
@@ -46,7 +46,7 @@ printf 'Nitin OS 1.0 \n \l
 ' > "$r/etc/issue"
 cp VERSION "$r/etc/nitin-version"
 printf '\nWelcome to Nitin OS by Nitin Saini\nRun nitin-help to see commands.\n\n' > "$r/etc/motd"
-install -m 755 commands/nitin-* "$r/usr/local/bin/"
+install -m 755 commands/nitin commands/nitin-* "$r/usr/local/bin/"
 install -m 755 install.sh "$r/usr/local/bin/nitin-install"
 install -m 755 smoke "$r/usr/local/bin/nitin-smoke"
 mkdir -p "$r/usr/share/backgrounds" "$r/etc/lightdm/lightdm.conf.d" "$r/home/nitin/Desktop" "$r/home/nitin/.config/xfce4/xfconf/xfce-perchannel-xml" "$r/etc/systemd/system/getty@tty1.service.d"
@@ -140,15 +140,57 @@ if [ -d "$r/usr/share/kali-defaults/xfce4" ]; then mkdir -p "$r/home/nitin/.conf
 chroot "$r" chown -R nitin:nitin /home/nitin
 chroot "$r" systemctl mask serial-getty@ttyS0.service || true
 mkdir -p "$r/etc/lightdm/lightdm-gtk-greeter.conf.d"
-cat > "$r/etc/lightdm/lightdm-gtk-greeter.conf.d/99-nitin.conf" <<'EOF'
+# lightdm-gtk-greeter loads the MAIN conf LAST, so it overrides conf.d
+# drop-ins. kali-themes postinst wrote a Kali main conf; replace it (and
+# keep the drop-in identical) or login shows Kali branding.
+cat > "$r/etc/lightdm/lightdm-gtk-greeter.conf" <<'EOF'
 [greeter]
 background=/usr/share/backgrounds/nitin-os.png
 user-background=false
 theme-name=Greybird-dark
 icon-theme-name=Flat-Remix-Blue-Dark
+font-name=Cantarell 11
 default-user-image=/usr/share/backgrounds/nitin-os-logo.png
 position=50%,center 50%,center
+indicators=~host;~spacer;~session;~layout;~a11y;~clock;~power;
+clock-format=%d %b, %H:%M
+screensaver-timeout=60
 EOF
+cp "$r/etc/lightdm/lightdm-gtk-greeter.conf" "$r/etc/lightdm/lightdm-gtk-greeter.conf.d/99-nitin.conf"
+# Avatar at every source: .face (user/skel/root) + AccountsService.
+for d in home/nitin etc/skel root; do
+  install -m 644 "$r/usr/share/backgrounds/nitin-os-logo.png" "$r/$d/.face"
+  ln -sf .face "$r/$d/.face.icon"
+done
+chroot "$r" chown nitin:nitin /home/nitin/.face /home/nitin/.face.icon || true
+mkdir -p "$r/var/lib/AccountsService/users" "$r/var/lib/AccountsService/icons"
+install -m 644 "$r/usr/share/backgrounds/nitin-os-logo.png" "$r/var/lib/AccountsService/icons/nitin"
+cat > "$r/var/lib/AccountsService/users/nitin" <<'EOF'
+[User]
+Session=xfce
+Icon=/var/lib/AccountsService/icons/nitin
+BackgroundFile=/usr/share/backgrounds/nitin-os.png
+SystemAccount=false
+EOF
+# System desktop default: first paint / other monitors must be Nitin too.
+if [ -f "$r/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml" ]; then
+  sed -i 's|/usr/share/backgrounds/kali-16x9/default|/usr/share/backgrounds/nitin-os.png|g; s|/usr/share/backgrounds/kali/[^"<]*|/usr/share/backgrounds/nitin-os.png|g' "$r/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml"
+fi
+# Scrub Docker build-host resolver leak; NM populates resolv.conf on DHCP.
+rm -f "$r/etc/resolv.conf"; : > "$r/etc/resolv.conf"
+install -d -m 700 "$r/etc/NetworkManager/system-connections"
+cat > "$r/etc/NetworkManager/system-connections/nitin-wired.nmconnection" <<'EOF'
+[connection]
+id=Nitin Wired
+type=ethernet
+autoconnect=true
+[ethernet]
+[ipv4]
+method=auto
+[ipv6]
+method=auto
+EOF
+chmod 600 "$r/etc/NetworkManager/system-connections/nitin-wired.nmconnection"
 chroot "$r" systemctl enable lightdm NetworkManager bluetooth nitin-smoke || true
 chroot "$r" systemctl set-default graphical.target || true
 ln -sf /lib/systemd/system/lightdm.service "$r/etc/systemd/system/display-manager.service"
@@ -190,6 +232,12 @@ kernel="$(ls -t "$r"/boot/vmlinuz-* | head -1)"
 version="${kernel##*/vmlinuz-}"
 cp "$kernel" iso/live/vmlinuz
 cp "$r/boot/initrd.img-$version" iso/live/initrd
+# Branding asserts: fail the build rather than ship Kali login again.
+test -d "$r/usr/share/themes/Greybird-dark"
+grep -q '^background=/usr/share/backgrounds/nitin-os.png' "$r/etc/lightdm/lightdm-gtk-greeter.conf"
+! grep -qi 'kali' "$r/etc/lightdm/lightdm-gtk-greeter.conf"
+! grep -q 'us-west-2' "$r/etc/resolv.conf"
+test -f "$r/var/lib/AccountsService/icons/nitin"
 mksquashfs "$r" iso/live/filesystem.squashfs -comp xz -b 1M -noappend -no-progress
 python3 generate-wallpaper.py iso/boot/grub/background.png
 cat > iso/boot/grub/grub.cfg <<'GRUB'

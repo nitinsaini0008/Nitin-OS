@@ -1,4 +1,5 @@
 #!/bin/bash
-export PATH=/usr/local/bin:$PATH
-if [ "${1:-}" = "--help" ]; then echo "nitin-ping  (ping a host, check connection)"; exit 0; fi
-ping -c 4 "${1:-8.8.8.8}"
+if [ "${1:-}" = "--help" ]; then echo "nitin-ping [HOST]  (ping a host, check connection)"; exit 0; fi
+host="${1:-8.8.8.8}"
+case "$host" in -*) echo "Use: nitin-ping HOST"; exit 1 ;; esac
+ping -c 4 -W 2 "$host"

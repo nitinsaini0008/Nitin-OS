@@ -1,13 +1,13 @@
 #!/bin/bash
-if [ "${1:-}" = "--help" ]; then echo "nitin-wifi  (show saved WiFi networks)"; exit 0; fi
+if [ "${1:-}" = "--help" ]; then echo "nitin-wifi [NETWORK-NAME]  (show saved WiFi networks / password)"; exit 0; fi
 if ! command -v nmcli >/dev/null 2>&1; then
   echo "WiFi tool (nmcli) not found. NetworkManager check karo: nitin-netfix"
   exit 1
 fi
 if [ -n "${1:-}" ]; then
-  sudo nmcli -s connection show "$1" 2>/dev/null | grep -i 'psk' || echo "No saved password for $1."
+  sudo nmcli -s connection show "$1" 2>/dev/null | grep -E '\.psk:' || echo "No saved password for $1."
 else
   echo "Saved WiFi networks:"
-  nmcli -t -f NAME,TYPE connection show 2>/dev/null | grep -i wireless | cut -d: -f1 || echo "No saved WiFi found."
+  nmcli -t -f NAME,TYPE connection show 2>/dev/null | grep -i wireless | cut -d: -f1 | grep . || echo "No saved WiFi found."
   echo "Use: nitin-wifi NETWORK-NAME  (shows saved password)"
 fi

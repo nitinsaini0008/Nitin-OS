@@ -2,5 +2,11 @@
 if [ "${1:-}" = "--help" ]; then echo "nitin-history  (save all terminal commands in one txt file)"; exit 0; fi
 out="$HOME/nitin-history.txt"
 cat "$HOME/.zsh_history" "$HOME/.bash_history" 2>/dev/null | sed 's/^: [0-9]*:[0-9]*;//' > "$out" || true
-echo "All terminal commands saved in: $out"
-wc -l "$out"
+lines="$(wc -l < "$out" | tr -d ' ')"
+if [ "$lines" -eq 0 ]; then
+  echo "No terminal history found yet. Run some commands first."
+  echo "Empty file saved: $out"
+else
+  echo "All terminal commands saved in: $out"
+  echo "$lines lines"
+fi

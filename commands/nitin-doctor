@@ -1,6 +1,6 @@
 #!/bin/bash
-if [ "${1:-}" = "--help" ]; then echo "nitin-doctor  (full PC check and repair)"; exit 0; fi
-export PATH=/usr/local/bin:$PATH
+if [ "${1:-}" = "--help" ]; then echo "nitin-doctor  (full PC check)"; exit 0; fi
+dir="$(cd "$(dirname "$0")" && pwd)"
 echo "Nitin OS Doctor - Full PC Check"
 echo
 echo "Disk:"
@@ -10,12 +10,18 @@ echo "Memory:"
 free -h | head -2
 echo
 echo "Failed services:"
-systemctl --failed --no-legend 2>/dev/null || echo "None found."
+if command -v systemctl >/dev/null 2>&1; then
+  failed="$(systemctl --failed --no-legend 2>/dev/null)"
+  [ -n "$failed" ] && echo "$failed" || echo "None. All services OK."
+else
+  echo "systemctl not found."
+fi
 echo
 echo "Network:"
-ip -br addr | head -5
+ip -br addr 2>/dev/null | head -5 || hostname -I
 echo
 echo "Tools:"
-nitin-tools | grep -c installed | xargs echo "Installed tools:"
+count="$("$dir/nitin-tools" 2>/dev/null | grep -c '\[installed\]')"
+echo "Installed tools: ${count:-0}"
 echo
 echo "Doctor check done."

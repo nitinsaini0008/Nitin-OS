@@ -1,9 +1,17 @@
 #!/bin/bash
-export PATH=/usr/local/bin:$PATH
 if [ "${1:-}" = "--help" ]; then echo "nitin-control-center  (open Nitin Control Center)"; exit 0; fi
-if [ -n "${DISPLAY:-}" ] && command -v zenity >/dev/null; then zenity --info --title="Nitin Control Center" --text="$(hostname)
+dir="$(cd "$(dirname "$0")" && pwd)"
+if [ -n "${DISPLAY:-}" ] && command -v zenity >/dev/null 2>&1; then
+  if zenity --info --title="Nitin Control Center" --text="$(hostname)
 $(uname -sr)
 CPU: $(nproc) cores
 RAM: $(free -h | awk '/Mem:/{print $2}')
 Disk: $(df -h / | awk 'NR==2{print $4" free"}')
-IP: $(hostname -I)" >/dev/null 2>&1 & else nitin-info; fi
+IP: $(hostname -I)" >/dev/null 2>&1; then
+    echo "Control Center closed."
+  else
+    "$dir/nitin-info" 2>/dev/null || nitin-info
+  fi
+else
+  "$dir/nitin-info" 2>/dev/null || nitin-info
+fi

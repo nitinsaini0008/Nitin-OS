@@ -1,6 +1,16 @@
 #!/bin/bash
-if [ "${1:-}" = "--help" ]; then echo "nitin-kali  (full Kali mode, all tools back)"; exit 0; fi
+if [ "${1:-}" = "--help" ]; then echo "nitin-kali  (full Kali mode, desktop icons back)"; exit 0; fi
 echo kali > "$HOME/.nitin-mode"
-xfconf-query -c xsettings -p /Net/ThemeName -s Kali-Dark 2>/dev/null || true
-xfconf-query -c xfwm4 -p /general/theme -s Kali-Dark 2>/dev/null || true
-echo "Kali mode on. All tools are back."
+ok=1
+if command -v xfconf-query >/dev/null 2>&1; then
+  xfconf-query -c xsettings -p /Net/ThemeName -s Kali-Dark 2>/dev/null || ok=0
+  xfconf-query -c xfwm4 -p /general/theme -s Kali-Dark 2>/dev/null || true
+  xfconf-query -c xfce4-desktop -p /desktop-icons/style -s 2 2>/dev/null || true
+else
+  ok=0
+fi
+if [ "$ok" = 1 ]; then
+  echo "Kali mode on. Dark theme, desktop icons back."
+else
+  echo "Kali mode saved. Theme will apply on the desktop (xfconf not available here)."
+fi

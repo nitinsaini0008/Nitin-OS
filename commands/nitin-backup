@@ -1,7 +1,26 @@
 #!/bin/bash
-if [ "${1:-}" = "--help" ]; then echo "nitin-backup  (back up a folder)"; exit 0; fi
+if [ "${1:-}" = "--help" ]; then echo "nitin-backup [FOLDER]  (back up a folder)"; exit 0; fi
 src="${1:-$HOME}"
 [ -d "$src" ] || { echo "Folder not found: $src"; exit 1; }
+src="$(cd "$src" && pwd)"
+[ "$src" = "/" ] && { echo "Refusing to back up the whole system (/). Give a folder name."; exit 1; }
 out="$HOME/nitin-backup-$(date +%Y%m%d-%H%M%S).tar.gz"
-tar --exclude="$out" -czf "$out" -C "$(dirname "$src")" "$(basename "$src")" 2>/dev/null || tar -czf "$out" -C "$(dirname "$src")" "$(basename "$src")"
-echo "Backup saved: $out"
+# Exclude the backup file itself when backing up Home.
+if [ "$src" = "$HOME" ]; then
+  # Archive Home contents directly so restore puts files back in Home,
+  # not in a nested folder.
+  tar --exclude="./$(basename "$out")" -czf "$out" -C "$src" . 2>/dev/null
+else
+  tar --exclude="$(basename "$out")" -czf "$out" -C "$(dirname "$src")" "$(basename "$src")" 2>/dev/null
+fi
+rc=$?
+# tar exit 1 only means a file changed while reading (normal for Home);
+# the archive is still good if it lists correctly. Exit 2 is a real error.
+if [ "$rc" -le 1 ] && [ -s "$out" ] && tar -tzf "$out" >/dev/null 2>&1; then
+  echo "Backup saved: $out"
+  echo "Restore with: nitin-restore \"$out\""
+else
+  rm -f "$out"
+  echo "Backup FAILED. Check disk space with nitin-disk."
+  exit 1
+fi

@@ -1,4 +1,9 @@
 #!/bin/bash
-export PATH=/usr/local/bin:$PATH
 if [ "${1:-}" = "--help" ]; then echo "nitin-reboot  (restart the system)"; exit 0; fi
-echo "Restarting..."; sudo systemctl reboot
+if [ "${1:-}" != "--yes" ]; then
+  printf "Restart the system now? Type yes: "
+  read -r ans
+  [ "$ans" = "yes" ] || { echo "Cancelled."; exit 0; }
+fi
+echo "Restarting..."
+sudo systemctl reboot

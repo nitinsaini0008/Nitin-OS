@@ -1,12 +1,12 @@
 #!/bin/bash
-if [ "${1:-}" = "--help" ]; then echo "nitin-carry  (carry your OS in a pen drive)"; exit 0; fi
-if [ "${1:-}" = "--help" ] || [ -z "${1:-}" ]; then
-  echo "Carry Nitin OS in a pen drive:"
+if [ "${1:-}" = "--help" ]; then echo "nitin-carry [ISO-FILE]  (carry your OS in a pen drive)"; exit 0; fi
+echo "Carry Nitin OS in a pen drive:"
+if [ -n "${1:-}" ]; then
+  [ -f "$1" ] && echo "ISO file: $1 ($(du -h "$1" | cut -f1))" || echo "ISO file not found: $1"
+else
   echo "1. ISO download karo aur Merge.bat se Nitin-OS.iso banao."
-  echo "2. Pen drive lagao. Disks:"
-  lsblk -d -o NAME,SIZE,MODEL 2>/dev/null | head -10
-  echo "3. Balena Etcher ya Rufus se ISO pen drive par likho."
-  echo "Warning: Pen drive ka purana data mit jayega."
-  exit 0
 fi
-echo "Use Balena Etcher to write the ISO safely."
+echo "2. Pen drive lagao. Disks:"
+lsblk -d -o NAME,SIZE,MODEL 2>/dev/null | head -10
+echo "3. Balena Etcher ya Rufus se ISO pen drive par likho."
+echo "Warning: Pen drive ka purana data mit jayega."

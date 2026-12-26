@@ -1,3 +1,6 @@
 #!/bin/bash
 if [ "${1:-}" = "--help" ]; then echo "nitin-settings  (open system settings)"; exit 0; fi
-if [ -n "${DISPLAY:-}" ]; then xfce4-settings-manager >/dev/null 2>&1 & echo "Settings opened."; else echo "Open Settings from the desktop menu."; fi
+if [ -z "${DISPLAY:-}" ]; then echo "Open Settings from the desktop menu."; exit 0; fi
+command -v xfce4-settings-manager >/dev/null 2>&1 || { echo "Settings tool not found."; exit 1; }
+xfce4-settings-manager >/dev/null 2>&1 &
+echo "Settings opened."

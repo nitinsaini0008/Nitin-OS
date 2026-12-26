@@ -1,9 +1,10 @@
 #!/bin/bash
 if [ "${1:-}" = "--help" ]; then echo "nitin-phone  (connect phone without cable, KDE Connect)"; exit 0; fi
-if command -v kdeconnect-app >/dev/null 2>&1; then
+if command -v kdeconnect-app >/dev/null 2>&1 && [ -n "${DISPLAY:-}" ]; then
   echo "Opening KDE Connect. Phone par KDE Connect app lagao, same WiFi par rakho, phir pair karo."
   kdeconnect-app >/dev/null 2>&1 &
 elif command -v kdeconnect-cli >/dev/null 2>&1; then
+  echo "Phone par KDE Connect app lagao, same WiFi par rakho."
   kdeconnect-cli --list-devices
 else
   echo "KDE Connect installed nahi hai. Install: sudo apt install kdeconnect"

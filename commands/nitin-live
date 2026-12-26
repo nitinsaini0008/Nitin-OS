@@ -1,6 +1,19 @@
 #!/bin/bash
-if [ "${1:-}" = "--help" ]; then echo "nitin-live  (show your screen live with a link)"; exit 0; fi
-echo "Live screen ke liye pehle nitin-start-recording se record karo,"
-echo "ya folder live share karne ke liye ye chalao:"
-echo "  python3 -m http.server 8080"
-echo "  nitin-tunnel tunnel --url http://localhost:8080"
+# Share a folder live with a public link (Cloudflare quick tunnel).
+# The link works only while this command is running. Ctrl+C stops it.
+if [ "${1:-}" = "--help" ]; then echo "nitin-live [FOLDER]  (share a folder live with a public link)"; exit 0; fi
+folder="${1:-$PWD}"
+[ -d "$folder" ] || { echo "Folder not found: $folder"; exit 1; }
+command -v python3 >/dev/null 2>&1 || { echo "python3 not found."; exit 1; }
+command -v cloudflared >/dev/null 2>&1 || { echo "cloudflared not found. Install: sudo apt install cloudflared"; exit 1; }
+port=8080
+echo "WARNING: Anyone with the link can see files in: $folder"
+echo "Do not share private files. Press Ctrl+C to stop sharing."
+(cd "$folder" && python3 -m http.server "$port" >/dev/null 2>&1) &
+server_pid=$!
+trap 'kill "$server_pid" 2>/dev/null; echo; echo "Live sharing stopped."; exit 0' INT TERM
+sleep 1
+echo "Making public link (wait a few seconds)..."
+cloudflared tunnel --url "http://localhost:$port"
+kill "$server_pid" 2>/dev/null
+echo "Live sharing stopped."

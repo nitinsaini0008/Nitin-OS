@@ -10,7 +10,7 @@ tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT; cd "$tmp"
 curl -fsSL "$base/nitin-os.tar.gz" -o nitin-os.tar.gz
 tar -xzf nitin-os.tar.gz; cd nitin-os
 sha256sum -c SHA256SUMS
-sudo install -m 755 commands/nitin-* /usr/local/bin/
+sudo install -m 755 commands/nitin commands/nitin-* /usr/local/bin/
 # System fixes (installed system: permanent; live session: until restart)
 if [ -d system ]; then
   sudo mkdir -p /etc/lightdm/lightdm-gtk-greeter.conf.d /usr/share/backgrounds/nitin-os

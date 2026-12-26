@@ -1,4 +1,5 @@
 #!/bin/bash
 if [ "${1:-}" = "--help" ]; then echo "nitin-chrome [URL]  (open Chrome)"; echo "nitin-chrome --version"; exit 0; fi
-if [ "${1:-}" = "--version" ]; then google-chrome-stable --version; exit 0; fi
+command -v google-chrome-stable >/dev/null 2>&1 || { echo "Google Chrome not found. Install: sudo apt install google-chrome-stable"; exit 1; }
+if [ "${1:-}" = "--version" ]; then google-chrome-stable --version; exit $?; fi
 exec google-chrome-stable --no-sandbox "$@"

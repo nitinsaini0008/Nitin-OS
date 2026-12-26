@@ -1,6 +1,5 @@
 #!/bin/bash
-if [ "${1:-}" = "--help" ]; then echo "nitin-locker  (lock files with a password)"; exit 0; fi
-# Use: nitin-locker lock FILE | nitin-locker unlock FILE.locked
+if [ "${1:-}" = "--help" ]; then echo "nitin-locker lock FILE | nitin-locker unlock FILE.locked  (lock files with a password)"; exit 0; fi
 action="${1:-}"
 file="${2:-}"
 if [ -z "$action" ] || [ -z "$file" ]; then
@@ -8,19 +7,35 @@ if [ -z "$action" ] || [ -z "$file" ]; then
   echo "Use: nitin-locker unlock FILE.locked"
   exit 1
 fi
+[ -f "$file" ] || { echo "File not found: $file"; exit 1; }
 pass="${NITIN_LOCKER_PASSWORD:-}"
 if [ -z "$pass" ]; then
   read -rsp "Password: " pass; echo
 fi
+[ -n "$pass" ] || { echo "Password is empty. Stopped."; exit 1; }
 case "$action" in
   lock)
-    openssl enc -aes-256-cbc -pbkdf2 -salt -in "$file" -out "$file.locked" -pass "pass:$pass"
-    echo "Locked: $file.locked"
+    out="$file.locked"
+    [ -e "$out" ] && { echo "Already exists: $out (delete it first if you want to lock again)"; exit 1; }
+    if openssl enc -aes-256-cbc -pbkdf2 -salt -in "$file" -out "$out" -pass "pass:$pass" 2>/dev/null; then
+      echo "Locked: $out"
+      echo "Original file is still there. Delete it yourself if you want only the locked copy."
+    else
+      rm -f "$out"; echo "Lock FAILED."; exit 1
+    fi
     ;;
   unlock)
     out="${file%.locked}"
-    openssl enc -d -aes-256-cbc -pbkdf2 -in "$file" -out "$out" -pass "pass:$pass"
-    echo "Unlocked: $out"
+    [ "$out" = "$file" ] && out="$file.unlocked"
+    tmp="$(mktemp)"
+    if openssl enc -d -aes-256-cbc -pbkdf2 -in "$file" -out "$tmp" -pass "pass:$pass" 2>/dev/null; then
+      mv "$tmp" "$out"
+      echo "Unlocked: $out"
+    else
+      rm -f "$tmp"
+      echo "Unlock FAILED. Wrong password or file is damaged. Original file not touched."
+      exit 1
+    fi
     ;;
   *)
     echo "Use: nitin-locker lock FILE | nitin-locker unlock FILE.locked"

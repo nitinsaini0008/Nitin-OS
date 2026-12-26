@@ -48,7 +48,7 @@ if [ "${NITIN_SKIP_PACKAGES:-}" != "1" ]; then
 fi
 
 # Install commands with correct permission.
-sudo install -m 755 commands/nitin-* /usr/local/bin/
+sudo install -m 755 commands/nitin commands/nitin-* /usr/local/bin/
 
 # Save version last, only after all checks pass.
 cat VERSION | sudo tee /etc/nitin-version >/dev/null

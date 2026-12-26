@@ -1,4 +1,24 @@
 #!/bin/bash
-export PATH=/usr/local/bin:$PATH
-if [ "${1:-}" = "--help" ]; then echo "nitin-restore  (restore from backup)"; exit 0; fi
-echo "Restore: extract your nitin-backup tar.gz file with: tar -xzf FILE -C ~"
+if [ "${1:-}" = "--help" ]; then echo "nitin-restore BACKUP.tar.gz [FOLDER]  (restore from a nitin-backup file)"; exit 0; fi
+file="${1:-}"
+if [ -z "$file" ]; then
+  echo "Use: nitin-restore BACKUP.tar.gz [FOLDER]"
+  echo "Your backups in Home:"
+  ls -1 "$HOME"/nitin-backup-*.tar.gz 2>/dev/null || echo "  No backup found in Home. Make one: nitin-backup"
+  exit 0
+fi
+[ -f "$file" ] || { echo "Backup file not found: $file"; exit 1; }
+dest="${2:-$HOME}"
+mkdir -p "$dest" || { echo "Cannot make folder: $dest"; exit 1; }
+# Safety: refuse archives with absolute paths or .. (path escape).
+if tar -tzf "$file" 2>/dev/null | grep -Eq '(^/|(^|/)\.\.(/|$))'; then
+  echo "This backup has unsafe paths. Restore stopped."
+  exit 1
+fi
+echo "Restoring $file into $dest ..."
+if tar -xzf "$file" -C "$dest"; then
+  echo "Restore done: $dest"
+else
+  echo "Restore FAILED. File may be damaged."
+  exit 1
+fi

@@ -1,4 +1,6 @@
 #!/bin/bash
-export PATH=/usr/local/bin:$PATH
-if [ "${1:-}" = "--help" ]; then echo "nitin-remove  (remove a package safely)"; exit 0; fi
-[ $# -ge 1 ] || { echo "Use: nitin-remove PACKAGE"; exit 1; }; sudo apt-get remove -y "$@"
+if [ "${1:-}" = "--help" ]; then echo "nitin-remove PACKAGE  (remove a package, apt will ask first)"; exit 0; fi
+[ $# -ge 1 ] || { echo "Use: nitin-remove PACKAGE"; exit 1; }
+case "$1" in -*) echo "Use: nitin-remove PACKAGE"; exit 1 ;; esac
+echo "Removing: $*  (apt will show details and ask yes/no)"
+sudo apt-get remove "$@"

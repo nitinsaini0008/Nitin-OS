@@ -1,7 +1,17 @@
 #!/bin/bash
-if [ "${1:-}" = "--help" ]; then echo "nitin-windows  (full Windows look, Kali tools hidden)"; exit 0; fi
+if [ "${1:-}" = "--help" ]; then echo "nitin-windows  (clean Windows-style look, desktop icons hidden)"; exit 0; fi
 echo windows > "$HOME/.nitin-mode"
-xfconf-query -c xsettings -p /Net/ThemeName -s Greybird 2>/dev/null || true
-xfconf-query -c xfwm4 -p /general/theme -s Greybird 2>/dev/null || true
-echo "Windows mode on. Clean look, tools hidden from desktop."
+ok=1
+if command -v xfconf-query >/dev/null 2>&1; then
+  xfconf-query -c xsettings -p /Net/ThemeName -s Greybird 2>/dev/null || ok=0
+  xfconf-query -c xfwm4 -p /general/theme -s Greybird 2>/dev/null || true
+  xfconf-query -c xfce4-desktop -p /desktop-icons/style -s 0 2>/dev/null || true
+else
+  ok=0
+fi
+if [ "$ok" = 1 ]; then
+  echo "Windows mode on. Clean light look, desktop icons hidden."
+else
+  echo "Windows mode saved. Look will apply on the desktop (xfconf not available here)."
+fi
 echo "Run nitin-kali to go back."

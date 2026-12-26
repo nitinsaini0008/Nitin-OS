@@ -4,7 +4,7 @@ rm -rf dist nitin-os
 mkdir dist nitin-os
 # Installer package: full latest commands, cumulative.
 cp -r commands system wallpapers install.sh VERSION README.md nitin-os/
-(cd nitin-os && sha256sum commands/nitin-* system/* wallpapers/*.png > SHA256SUMS)
+(cd nitin-os && sha256sum commands/nitin commands/nitin-* system/* wallpapers/*.png > SHA256SUMS)
 tar -czf dist/nitin-os.tar.gz nitin-os
 cp install.sh dist/install.sh
 # ISO in only 3 parts, easy to download.
