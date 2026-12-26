@@ -5,10 +5,10 @@ set -euo pipefail
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/pkg/nitin-os/commands" "$work/bin" "$work/www"
-cp commands/nitin-* "$work/pkg/nitin-os/commands/"; mkdir -p "$work/pkg/nitin-os/system" "$work/pkg/nitin-os/wallpapers"; cp system/* "$work/pkg/nitin-os/system/"; cp wallpapers/*.png "$work/pkg/nitin-os/wallpapers/"
+cp commands/nitin commands/nitin-* "$work/pkg/nitin-os/commands/"; mkdir -p "$work/pkg/nitin-os/system" "$work/pkg/nitin-os/wallpapers"; cp system/* "$work/pkg/nitin-os/system/"; cp wallpapers/*.png "$work/pkg/nitin-os/wallpapers/"
 cp install.sh README.md "$work/pkg/nitin-os/"
 echo 9.9.9 > "$work/pkg/nitin-os/VERSION"
-(cd "$work/pkg/nitin-os" && sha256sum commands/nitin-* system/* wallpapers/*.png > SHA256SUMS)
+(cd "$work/pkg/nitin-os" && sha256sum commands/nitin commands/nitin-* system/* wallpapers/*.png > SHA256SUMS)
 tar -czf "$work/www/nitin-os.tar.gz" -C "$work/pkg" nitin-os
 export NITIN_UPDATE_BASE="file://$work/www"
 # Redirect sudo installs to a test folder.
