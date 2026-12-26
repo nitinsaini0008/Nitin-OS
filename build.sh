@@ -4,6 +4,7 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get install -y curl ca-certificates gnupg debootstrap squashfs-tools grub-pc-bin grub-efi-amd64-bin grub-common mtools xorriso dosfstools sudo file python3-pil fonts-dejavu
 
+mkdir -p wallpapers && python3 generate-wallpapers.py wallpapers
 NITIN_SKIP_PACKAGES=1 bash install.sh
 test "$(nitin-help | grep -c '^nitin-')" -ge 30
 bash test-update.sh
