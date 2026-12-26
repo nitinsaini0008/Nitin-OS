@@ -1,4 +1,5 @@
 #!/bin/bash
+if [ "${1:-}" = "--help" ]; then echo "nitin-ghost  (hide your identity on the net)"; exit 0; fi
 echo "Ghost mode: hiding your identity on the net."
 # Clear terminal history files.
 rm -f "$HOME/.bash_history" "$HOME/.zsh_history" 2>/dev/null || true

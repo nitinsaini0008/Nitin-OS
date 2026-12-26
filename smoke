@@ -45,7 +45,6 @@ test -f /usr/share/backgrounds/nitin-os.png
 test -f /home/nitin/Desktop/nitin-help.desktop
 test -f /home/nitin/Desktop/google-chrome.desktop
 id nitin >/dev/null
-systemctl start nitin-password
 hash=$(getent shadow nitin | cut -d: -f2)
 test "$(perl -e 'print crypt($ARGV[0], $ARGV[1])' nitin "$hash")" = "$hash" 
 echo NITIN_PASSWORD_OK
@@ -57,4 +56,12 @@ echo NITIN_KEYBOARD_OK
 for cmd in lsusb lspci nmcli bluetoothctl; do command -v "$cmd" >/dev/null || { echo "MISSING $cmd"; exit 1; }; done
 echo NITIN_HARDWARE_OK
 echo NITIN_ALL_OK
+
+# 26 Dec update checks
+test ! -e /etc/systemd/system/getty@tty1.service.d/login.conf
+test "$(ls /usr/share/backgrounds/nitin-os/*.png | wc -l)" -ge 10
+test "$(nitin-help | grep -c '^nitin')" -ge 60
+grep -q Greybird-dark /etc/lightdm/lightdm-gtk-greeter.conf.d/99-nitin.conf
+! grep -qi kali /etc/lightdm/lightdm-gtk-greeter.conf.d/99-nitin.conf
+echo NITIN_UPDATE_CHECKS_OK
 echo NITIN_BOOT_OK

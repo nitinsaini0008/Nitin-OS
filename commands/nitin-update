@@ -1,22 +1,31 @@
 #!/bin/bash
 set -euo pipefail
 if [ "${1:-}" = "--help" ]; then
-  echo "Download the newest Nitin OS commands."
-  echo "Every command is checked with SHA-256."
-  echo "Version is saved only after all checks pass."
+  echo "nitin-update  (update Nitin OS commands + login/branding fixes, no ISO download)"
+  echo "Every file is checked with SHA-256 before installing."
   exit 0
 fi
 base="${NITIN_UPDATE_BASE:-https://github.com/nitinsaini0008/Nitin-OS/releases/latest/download}"
-tmp="$(mktemp -d)"
-trap 'rm -rf "$tmp"' EXIT
-cd "$tmp"
+tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT; cd "$tmp"
 curl -fsSL "$base/nitin-os.tar.gz" -o nitin-os.tar.gz
-tar -xzf nitin-os.tar.gz
-cd nitin-os
-# Check every command before installing anything.
+tar -xzf nitin-os.tar.gz; cd nitin-os
 sha256sum -c SHA256SUMS
-# All checks passed. Now install.
 sudo install -m 755 commands/nitin-* /usr/local/bin/
-# Save version last, only after checks and install pass.
+# System fixes (installed system: permanent; live session: until restart)
+if [ -d system ]; then
+  sudo mkdir -p /etc/lightdm/lightdm-gtk-greeter.conf.d /usr/share/backgrounds/nitin-os
+  sudo install -m 644 system/99-nitin.conf /etc/lightdm/lightdm-gtk-greeter.conf.d/99-nitin.conf
+  [ -d wallpapers ] && sudo install -m 644 wallpapers/*.png /usr/share/backgrounds/nitin-os/
+  [ -f wallpapers/01-nitin-os-cyan.png ] && sudo install -m 644 wallpapers/01-nitin-os-cyan.png /usr/share/backgrounds/nitin-os.png
+  # Keyboard-at-login fix: remove competing tty1 autologin getty
+  sudo rm -rf /etc/systemd/system/getty@tty1.service.d
+  sudo systemctl mask getty@tty1.service NetworkManager-wait-online.service systemd-networkd-wait-online.service 2>/dev/null || true
+  sudo systemctl disable nitin-password.service 2>/dev/null || true
+  # No underline under typed words in zsh
+  if [ -f "$HOME/.zshrc" ] && ! grep -q ZSH_HIGHLIGHT_STYLES "$HOME/.zshrc"; then
+    cat system/nitin-zshrc-snippet.zsh >> "$HOME/.zshrc"
+  fi
+fi
 cat VERSION | sudo tee /etc/nitin-version >/dev/null
-echo "Nitin OS updated to version $(cat VERSION)."
+echo "Nitin OS updated to version $(cat VERSION). Restart karke login screen check karo."
+echo "Note: Live mode me ye update restart ke baad hat jayega. Installed system me permanent rahega."

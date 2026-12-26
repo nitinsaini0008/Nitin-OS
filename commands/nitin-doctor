@@ -1,4 +1,5 @@
 #!/bin/bash
+if [ "${1:-}" = "--help" ]; then echo "nitin-doctor  (full PC check and repair)"; exit 0; fi
 export PATH=/usr/local/bin:$PATH
 echo "Nitin OS Doctor - Full PC Check"
 echo

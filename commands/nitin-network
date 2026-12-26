@@ -1,4 +1,4 @@
 #!/bin/bash
 export PATH=/usr/local/bin:$PATH
-if [ "${1:-}" = "--help" ]; then echo "nitin-network"; exit 0; fi
+if [ "${1:-}" = "--help" ]; then echo "nitin-network  (show network interfaces and routes)"; exit 0; fi
 ip a; ip route; cat /etc/resolv.conf

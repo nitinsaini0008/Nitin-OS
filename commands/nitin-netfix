@@ -1,4 +1,5 @@
 #!/bin/bash
+if [ "${1:-}" = "--help" ]; then echo "nitin-netfix  (fix internet problems)"; exit 0; fi
 echo "Fixing internet..."
 sudo systemctl restart NetworkManager 2>/dev/null || echo "NetworkManager restart skipped."
 sudo resolvectl flush-caches 2>/dev/null || true

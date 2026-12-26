@@ -1,4 +1,5 @@
 #!/bin/bash
+if [ "${1:-}" = "--help" ]; then echo "nitin-theme  (change terminal theme color)"; exit 0; fi
 theme_file="$HOME/.nitin-theme"
 case "${1:-}" in
   green|blue|purple|default)

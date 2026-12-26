@@ -1,2 +1,3 @@
 #!/bin/bash
+if [ "${1:-}" = "--help" ]; then echo "nitin-firewall  (show firewall status)"; exit 0; fi
 sudo ufw status 2>/dev/null || sudo iptables -L -n 2>/dev/null || echo 'Firewall tool not found.'

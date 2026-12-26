@@ -1,4 +1,4 @@
 #!/bin/bash
 export PATH=/usr/local/bin:$PATH
-if [ "${1:-}" = "--help" ]; then echo "nitin-ip"; exit 0; fi
+if [ "${1:-}" = "--help" ]; then echo "nitin-ip  (show your IP address)"; exit 0; fi
 hostname -I; ip -br addr

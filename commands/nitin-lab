@@ -1,4 +1,5 @@
 #!/bin/bash
+if [ "${1:-}" = "--help" ]; then echo "nitin-lab  (open the practice lab)"; exit 0; fi
 lab="$HOME/nitin-lab"
 mkdir -p "$lab"
 cat > "$lab/README.txt" <<'EOF'

@@ -1,4 +1,5 @@
 #!/bin/bash
+if [ "${1:-}" = "--help" ]; then echo "nitin-error  (understand any error in simple words)"; exit 0; fi
 text="$*"
 if [ -z "$text" ] || [ "$text" = "--help" ]; then
   echo 'Use: nitin-error "paste your error here"'

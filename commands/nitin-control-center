@@ -1,6 +1,6 @@
 #!/bin/bash
 export PATH=/usr/local/bin:$PATH
-if [ "${1:-}" = "--help" ]; then echo "nitin-control-center"; exit 0; fi
+if [ "${1:-}" = "--help" ]; then echo "nitin-control-center  (open Nitin Control Center)"; exit 0; fi
 if [ -n "${DISPLAY:-}" ] && command -v zenity >/dev/null; then zenity --info --title="Nitin Control Center" --text="$(hostname)
 $(uname -sr)
 CPU: $(nproc) cores

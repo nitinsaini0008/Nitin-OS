@@ -1,4 +1,5 @@
 #!/bin/bash
+if [ "${1:-}" = "--help" ]; then echo "nitin-carry  (carry your OS in a pen drive)"; exit 0; fi
 if [ "${1:-}" = "--help" ] || [ -z "${1:-}" ]; then
   echo "Carry Nitin OS in a pen drive:"
   echo "1. ISO download karo aur Merge.bat se Nitin-OS.iso banao."

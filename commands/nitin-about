@@ -1,4 +1,5 @@
 #!/bin/bash
+if [ "${1:-}" = "--help" ]; then echo "nitin-about  (about Nitin OS)"; exit 0; fi
 export PATH=/usr/local/bin:$PATH
 echo "Nitin OS by Nitin Saini"
 echo "Kali-style desktop, tools and Nitin commands."

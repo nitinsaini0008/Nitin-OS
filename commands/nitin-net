@@ -1,4 +1,5 @@
 #!/bin/bash
+if [ "${1:-}" = "--help" ]; then echo "nitin-net  (show network information)"; exit 0; fi
 ip -br addr
 echo
 ip route

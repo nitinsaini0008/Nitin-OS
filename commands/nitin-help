@@ -1,8 +1,11 @@
 #!/bin/bash
+if [ "${1:-}" = "--help" ]; then echo "nitin-help  (show all commands)"; exit 0; fi
 echo "Nitin OS - All Commands"
 echo
 cat <<'EOF'
+nitin                   (show all commands)
 nitin-help              (show all commands)
+nitin-disk              (show disk space and partitions)
 nitin-about             (about Nitin OS)
 nitin-info              (show system information)
 nitin-cpu               (show CPU information)

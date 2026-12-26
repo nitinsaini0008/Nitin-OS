@@ -49,7 +49,11 @@ install -m 755 commands/nitin-* "$r/usr/local/bin/"
 install -m 755 install.sh "$r/usr/local/bin/nitin-install"
 install -m 755 smoke "$r/usr/local/bin/nitin-smoke"
 mkdir -p "$r/usr/share/backgrounds" "$r/etc/lightdm/lightdm.conf.d" "$r/home/nitin/Desktop" "$r/home/nitin/.config/xfce4/xfconf/xfce-perchannel-xml" "$r/etc/systemd/system/getty@tty1.service.d"
-python3 generate-wallpaper.py "$r/usr/share/backgrounds/nitin-os.png"
+mkdir -p "$r/usr/share/backgrounds/nitin-os"
+python3 generate-wallpapers.py "$r/usr/share/backgrounds/nitin-os"
+mkdir -p wallpapers && python3 generate-wallpapers.py wallpapers
+cp "$r/usr/share/backgrounds/nitin-os/01-nitin-os-cyan.png" "$r/usr/share/backgrounds/nitin-os.png"
+python3 generate-wallpaper.py "$r/usr/share/backgrounds/nitin-os-logo.png"
 cat > "$r/etc/lightdm/lightdm.conf.d/nitin-os.conf" <<'EOF'
 [Seat:*]
 user-session=xfce
@@ -66,9 +70,13 @@ setopt HIST_IGNORE_DUPS SHARE_HISTORY
 alias ll='ls -la --color=auto'
 alias ls='ls --color=auto'
 alias grep='grep --color=auto'
+typeset -A ZSH_HIGHLIGHT_STYLES
+ZSH_HIGHLIGHT_STYLES[path]='none'
+ZSH_HIGHLIGHT_STYLES[path_prefix]='none'
+ZSH_HIGHLIGHT_STYLES[default]='none'
 source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh 2>/dev/null
 source /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh 2>/dev/null
-figlet "Nitin OS" 2>/dev/null
+print -P '%F{cyan}'; figlet "Nitin OS" 2>/dev/null; print -P '%f'
 echo "Welcome to Nitin OS by Nitin Saini"
 echo "Run nitin-help to see commands."
 ZSHRC
@@ -112,7 +120,12 @@ Icon=google-chrome
 Terminal=false
 EOF
 chmod +x "$r/home/nitin/Desktop/"*.desktop
-printf '[Service]\nExecStart=\nExecStart=-/sbin/agetty --autologin nitin --noclear %%I linux\n' > "$r/etc/systemd/system/getty@tty1.service.d/login.conf"
+# No getty on tty1: LightDM owns the graphical login. A competing autologin
+# getty stole keyboard focus intermittently (mouse worked, typing did not).
+rm -rf "$r/etc/systemd/system/getty@tty1.service.d"
+chroot "$r" systemctl mask getty@tty1.service || true
+# Boot must not wait on network-online (long systemd text / slow login).
+chroot "$r" systemctl mask NetworkManager-wait-online.service systemd-networkd-wait-online.service || true
 cat > "$r/etc/systemd/system/nitin-smoke.service" <<'EOF'
 [Unit]
 After=multi-user.target
@@ -125,23 +138,17 @@ EOF
 if [ -d "$r/usr/share/kali-defaults/xfce4" ]; then mkdir -p "$r/home/nitin/.config"; cp -r "$r/usr/share/kali-defaults/xfce4" "$r/home/nitin/.config/" || true; fi
 chroot "$r" chown -R nitin:nitin /home/nitin
 chroot "$r" systemctl mask serial-getty@ttyS0.service || true
-cat > "$r/etc/systemd/system/nitin-password.service" <<'EOF'
-[Unit]
-Before=lightdm.service display-manager.service
-[Service]
-Type=oneshot
-ExecStart=/bin/sh -c "echo nitin:nitin | chpasswd"
-[Install]
-WantedBy=multi-user.target
-EOF
 mkdir -p "$r/etc/lightdm/lightdm-gtk-greeter.conf.d"
 cat > "$r/etc/lightdm/lightdm-gtk-greeter.conf.d/99-nitin.conf" <<'EOF'
 [greeter]
 background=/usr/share/backgrounds/nitin-os.png
-theme-name=Kali-Dark
+user-background=false
+theme-name=Greybird-dark
 icon-theme-name=Flat-Remix-Blue-Dark
+default-user-image=/usr/share/backgrounds/nitin-os-logo.png
+position=50%,center 50%,center
 EOF
-chroot "$r" systemctl enable lightdm NetworkManager bluetooth nitin-smoke nitin-password || true
+chroot "$r" systemctl enable lightdm NetworkManager bluetooth nitin-smoke || true
 chroot "$r" systemctl set-default graphical.target || true
 ln -sf /lib/systemd/system/lightdm.service "$r/etc/systemd/system/display-manager.service"
 mkdir -p "$r/usr/share/plymouth/themes/nitin-os"
@@ -185,15 +192,13 @@ cp "$r/boot/initrd.img-$version" iso/live/initrd
 mksquashfs "$r" iso/live/filesystem.squashfs -comp xz -b 1M -noappend -no-progress
 python3 generate-wallpaper.py iso/boot/grub/background.png
 cat > iso/boot/grub/grub.cfg <<'GRUB'
-serial --unit=0 --speed=115200
-terminal_output console serial
 insmod png
 background_image /boot/grub/background.png
 set menu_color_normal=white/black
 set menu_color_highlight=black/cyan
-set timeout=5
+set timeout=3
 menuentry "Nitin OS - Live" {
-  linux /live/vmlinuz boot=live components hostname=nitinos username=nitin console=tty0 console=ttyS0,115200 quiet splash
+  linux /live/vmlinuz boot=live components hostname=nitinos username=nitin quiet splash loglevel=3 systemd.show_status=false rd.udev.log_level=3 vt.global_cursor_default=0 plymouth.ignore-serial-consoles
   initrd /live/initrd
 }
 menuentry "Nitin OS - Live (safe graphics)" {

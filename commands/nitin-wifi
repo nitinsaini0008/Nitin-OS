@@ -1,7 +1,8 @@
 #!/bin/bash
+if [ "${1:-}" = "--help" ]; then echo "nitin-wifi  (show saved WiFi networks)"; exit 0; fi
 if ! command -v nmcli >/dev/null 2>&1; then
-  echo "WiFi tool not found."
-  exit 0
+  echo "WiFi tool (nmcli) not found. NetworkManager check karo: nitin-netfix"
+  exit 1
 fi
 if [ -n "${1:-}" ]; then
   sudo nmcli -s connection show "$1" 2>/dev/null | grep -i 'psk' || echo "No saved password for $1."

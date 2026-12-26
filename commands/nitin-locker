@@ -1,4 +1,5 @@
 #!/bin/bash
+if [ "${1:-}" = "--help" ]; then echo "nitin-locker  (lock files with a password)"; exit 0; fi
 # Use: nitin-locker lock FILE | nitin-locker unlock FILE.locked
 action="${1:-}"
 file="${2:-}"

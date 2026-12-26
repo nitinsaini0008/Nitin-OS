@@ -1,4 +1,5 @@
 #!/bin/bash
+if [ "${1:-}" = "--help" ]; then echo "nitin-speed  (check internet speed)"; exit 0; fi
 echo "Checking internet speed..."
 url="https://speed.cloudflare.com/__down?bytes=10000000"
 result="$(curl -o /dev/null -s -w '%{speed_download}' --max-time 20 "$url" 2>/dev/null || echo 0)"

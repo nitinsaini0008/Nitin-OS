@@ -1,3 +1,4 @@
 #!/bin/bash
+if [ "${1:-}" = "--help" ]; then echo "nitin-hash  (make SHA-256 hash of a file)"; exit 0; fi
 [ $# -ge 1 ] || { echo "Use: nitin-hash FILE"; exit 1; }
 sha256sum -- "$@"

@@ -1,4 +1,14 @@
 #!/bin/bash
 export PATH=/usr/local/bin:$PATH
-if [ "${1:-}" = "--help" ]; then echo "nitin-vpn"; exit 0; fi
-nmcli connection show
+if [ "${1:-}" = "--help" ]; then echo "nitin-vpn  (show VPN status; nitin-vpn up NAME / down NAME)"; exit 0; fi
+if ! command -v nmcli >/dev/null 2>&1; then echo "NetworkManager not found. VPN check nahi ho paya."; exit 1; fi
+case "${1:-}" in
+  up)   [ -n "${2:-}" ] || { echo "Use: nitin-vpn up VPN-NAME"; exit 1; }; nmcli connection up "$2" ;;
+  down) [ -n "${2:-}" ] || { echo "Use: nitin-vpn down VPN-NAME"; exit 1; }; nmcli connection down "$2" ;;
+  "")
+    echo "VPN connections:"
+    nmcli -t -f NAME,TYPE,DEVICE connection show | awk -F: '$2 ~ /vpn|wireguard/ {print "  " $1 " (" $2 ")" ($3 ? " - ACTIVE" : "")}' | grep . || echo "  No VPN connection saved yet."
+    echo "OpenVPN file import: nmcli connection import type openvpn file YOUR-FILE.ovpn"
+    echo "Connect: nitin-vpn up VPN-NAME   Disconnect: nitin-vpn down VPN-NAME" ;;
+  *) echo "Use: nitin-vpn | nitin-vpn up NAME | nitin-vpn down NAME"; exit 1 ;;
+esac

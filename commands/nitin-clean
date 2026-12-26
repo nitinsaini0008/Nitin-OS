@@ -1,4 +1,5 @@
 #!/bin/bash
+if [ "${1:-}" = "--help" ]; then echo "nitin-clean  (clean junk, make PC light and fast)"; exit 0; fi
 sudo apt-get clean 2>/dev/null || true
 rm -rf "$HOME/.cache/"* 2>/dev/null || true
 echo "Clean done."
