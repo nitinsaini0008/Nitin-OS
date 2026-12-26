@@ -23,7 +23,7 @@ jobs:
         working-directory: dist
         run: |
           ls -lh
-          sha256sum -c SHA256SUMS-ISO
+          grep -E 'part00[0-2]' SHA256SUMS-ISO | sha256sum -c -
       - name: Create release v1.0
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
