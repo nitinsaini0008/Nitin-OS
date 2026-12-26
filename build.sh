@@ -53,7 +53,7 @@ mkdir -p "$r/usr/share/backgrounds/nitin-os"
 python3 generate-wallpapers.py "$r/usr/share/backgrounds/nitin-os"
 mkdir -p wallpapers && python3 generate-wallpapers.py wallpapers
 cp "$r/usr/share/backgrounds/nitin-os/01-nitin-os-cyan.png" "$r/usr/share/backgrounds/nitin-os.png"
-python3 generate-wallpaper.py "$r/usr/share/backgrounds/nitin-os-logo.png"
+python3 generate-logo.py "$r/usr/share/backgrounds/nitin-os-logo.png"
 cat > "$r/etc/lightdm/lightdm.conf.d/nitin-os.conf" <<'EOF'
 [Seat:*]
 user-session=xfce
