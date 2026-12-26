@@ -120,7 +120,72 @@ Exec=google-chrome-stable --no-sandbox
 Icon=google-chrome
 Terminal=false
 EOF
-chmod +x "$r/home/nitin/Desktop/"*.desktop
+cat > "$r/home/nitin/Desktop/whatsapp.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=WhatsApp
+Exec=google-chrome-stable --no-sandbox --app=https://web.whatsapp.com
+Icon=whatsapp
+Terminal=false
+EOF
+cat > "$r/home/nitin/Desktop/youtube.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=YouTube
+Exec=google-chrome-stable --no-sandbox --app=https://www.youtube.com
+Icon=youtube
+Terminal=false
+EOF
+cat > "$r/home/nitin/Desktop/vlc.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=VLC Video Player
+Exec=vlc
+Icon=vlc
+Terminal=false
+EOF
+cat > "$r/home/nitin/Desktop/telegram.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Telegram
+Exec=google-chrome-stable --no-sandbox --app=https://web.telegram.org
+Icon=telegram
+Terminal=false
+EOF
+cat > "$r/home/nitin/Desktop/spotify.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Spotify
+Exec=google-chrome-stable --no-sandbox --app=https://open.spotify.com
+Icon=spotify
+Terminal=false
+EOF
+cat > "$r/home/nitin/Desktop/files.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Files
+Exec=thunar
+Icon=system-file-manager
+Terminal=false
+EOF
+cat > "$r/home/nitin/Desktop/terminal.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Terminal
+Exec=xfce4-terminal
+Icon=utilities-terminal
+Terminal=false
+EOF
+cat > "$r/home/nitin/Desktop/vscode.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=VS Code
+Exec=code-oss
+Icon=code-oss
+Terminal=false
+EOF
+mkdir -p "$r/etc/skel/Desktop" && cp "$r/home/nitin/Desktop/"*.desktop "$r/etc/skel/Desktop/"
+chmod +x "$r/home/nitin/Desktop/"*.desktop "$r/etc/skel/Desktop/"*.desktop
 # No getty on tty1: LightDM owns the graphical login. A competing autologin
 # getty stole keyboard focus intermittently (mouse worked, typing did not).
 rm -rf "$r/etc/systemd/system/getty@tty1.service.d"
