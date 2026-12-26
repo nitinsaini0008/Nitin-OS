@@ -1,0 +1,43 @@
+name: Publish Nitin OS 1.0
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-v1.yml', 'RELEASE-v1.0.md']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download tested ISO artifact (run 93)
+        uses: actions/download-artifact@v4
+        with:
+          name: Nitin-OS
+          path: dist
+          run-id: 51960532793
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify checksums
+        working-directory: dist
+        run: |
+          ls -lh
+          sha256sum -c SHA256SUMS-ISO
+      - name: Create release v1.0
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd dist
+          if gh release view v1.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload v1.0 --repo "$GITHUB_REPOSITORY" --clobber Nitin-OS.iso.part000 Nitin-OS.iso.part001 Nitin-OS.iso.part002 Merge.bat SHA256SUMS-ISO
+            gh release edit v1.0 --repo "$GITHUB_REPOSITORY" --title "Nitin OS 1.0" --notes-file ../RELEASE-v1.0.md --latest
+          else
+            gh release create v1.0 --repo "$GITHUB_REPOSITORY" --target 8fdcc0d4477ece21b754dc03dcb31c41e2035bfc --title "Nitin OS 1.0" --notes-file ../RELEASE-v1.0.md --latest Nitin-OS.iso.part000 Nitin-OS.iso.part001 Nitin-OS.iso.part002 Merge.bat SHA256SUMS-ISO
+          fi
+      - name: Delete old v78 release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete v78 --repo "$GITHUB_REPOSITORY" --cleanup-tag -y || echo "v78 not present"
+          gh release list --repo "$GITHUB_REPOSITORY"
