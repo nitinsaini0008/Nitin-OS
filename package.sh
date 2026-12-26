@@ -7,9 +7,12 @@ cp -r commands system wallpapers install.sh VERSION README.md nitin-os/
 (cd nitin-os && sha256sum commands/nitin commands/nitin-* system/* wallpapers/*.png > SHA256SUMS)
 tar -czf dist/nitin-os.tar.gz nitin-os
 cp install.sh dist/install.sh
-# ISO in only 3 parts, easy to download.
+# ISO parts easy to download, each under GitHub's 2 GB asset limit.
 size=$(stat -c%s Nitin-OS.iso)
-chunk=$(( (size + 2) / 3 ))
+parts=$(( (size + 1900000000 - 1) / 1900000000 ))
+[ "$parts" -lt 3 ] && parts=3
+chunk=$(( (size + parts - 1) / parts ))
+echo "ISO $size bytes in $parts parts"
 split -b "$chunk" -d -a3 Nitin-OS.iso dist/Nitin-OS.iso.part
 sha256sum Nitin-OS.iso > dist/SHA256SUMS-ISO
 cd dist

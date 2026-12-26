@@ -28,6 +28,9 @@ chroot "$r" apt-get update
 # Real Kali defaults: core, Xfce desktop, default tools, live system.
 chroot "$r" apt-get install -y --no-install-recommends linux-image-amd64 live-boot live-boot-initramfs-tools systemd-sysv kali-linux-core kali-desktop-xfce kali-linux-default kali-desktop-live lightdm lightdm-gtk-greeter greybird-gtk-theme fonts-cantarell tor xserver-xorg xserver-xorg-video-all xserver-xorg-input-all xserver-xorg-input-libinput xserver-xorg-input-evdev x11-xkb-utils kbd console-setup keyboard-configuration onboard xinit dbus-x11 mesa-utils plymouth plymouth-themes xfce4-terminal qterminal open-vm-tools open-vm-tools-desktop firmware-linux firmware-realtek firmware-iwlwifi firmware-atheros firmware-misc-nonfree bluez pipewire pipewire-pulse wireplumber usbutils pciutils network-manager wpasupplicant amass theharvester ffuf sleuthkit foremost binwalk libimage-exiftool-perl suricata snort yara fail2ban auditd openvpn wireguard mtr-tiny iperf3 ethtool net-tools gcc g++ make git nodejs npm sqlite3 vim nano evince file-roller galculator xfce4-screenshooter gparted vlc zenity ufw openssh-server mousepad thunar ristretto wordlists
 chroot "$r" apt-get install -y --no-install-recommends google-chrome-stable cloudflared kdeconnect ffmpeg burpsuite wireshark aircrack-ng john hydra sqlmap nikto gobuster metasploit-framework gimp code-oss zsh-syntax-highlighting zsh-autosuggestions figlet
+# Bigger, fuller system (user asked 5-6 GB class ISO, more content):
+# full Kali large toolset + SecLists + ExploitDB, all inbuilt, no git clone.
+chroot "$r" apt-get install -y --no-install-recommends kali-linux-large seclists exploitdb
 chroot "$r" useradd -m -s /bin/zsh -G sudo,audio,video,plugdev,netdev,input nitin || true
 # Greeter X server must be able to read input devices (VMware PS/2 + USB HID).
 chroot "$r" usermod -aG input,video lightdm || true
@@ -421,7 +424,7 @@ chroot "$r" systemctl enable vmtoolsd.service || true
 # Fast boot: heavy security/network daemons must not delay login. They stay
 # installed and startable on demand (nitin-siem / systemctl start), just not
 # at boot. Snort/Suricata/Tor at boot cost most of the ~1 minute to login.
-for svc in snort suricata tor fail2ban auditd ssh openssh-server ModemManager cups avahi-daemon cloudflared kdeconnect; do
+for svc in snort suricata tor fail2ban auditd ssh openssh-server ModemManager cups avahi-daemon cloudflared kdeconnect postgresql redis-server docker containerd mariadb mysql; do
   chroot "$r" systemctl disable "$svc" 2>/dev/null || true
 done
 chroot "$r" systemctl mask systemd-udev-settle.service plymouth-quit-wait.service apt-daily.service apt-daily-upgrade.service apt-daily.timer apt-daily-upgrade.timer man-db.timer e2scrub_reap.service || true
@@ -485,8 +488,9 @@ grep -q '^greeter-setup-script=' "$r/etc/lightdm/lightdm.conf.d/nitin-os.conf"
 grep -qx 'atkbd' "$r/etc/initramfs-tools/modules"
 grep -qx 'usbhid' "$r/etc/initramfs-tools/modules"
 chroot "$r" dpkg -s xserver-xorg-input-libinput open-vm-tools onboard >/dev/null
-# zstd decompresses far faster than xz in a VM = faster power-on to login.
-mksquashfs "$r" iso/live/filesystem.squashfs -comp zstd -Xcompression-level 19 -b 1M -noappend -no-progress
+# Light zstd compression: bigger ISO, much faster decompress in a VM =
+# faster power-on to login (user asked less compression, more content).
+mksquashfs "$r" iso/live/filesystem.squashfs -comp zstd -Xcompression-level 3 -b 1M -noappend -no-progress
 python3 generate-wallpaper.py iso/boot/grub/background.png
 cat > iso/boot/grub/grub.cfg <<'GRUB'
 insmod png
