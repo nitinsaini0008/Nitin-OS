@@ -26,9 +26,11 @@ curl -fsSL https://pkg.cloudflare.com/cloudflare-main.gpg -o "$r/usr/share/keyri
 echo 'deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main' > "$r/etc/apt/sources.list.d/cloudflared.list"
 chroot "$r" apt-get update
 # Real Kali defaults: core, Xfce desktop, default tools, live system.
-chroot "$r" apt-get install -y --no-install-recommends linux-image-amd64 live-boot live-boot-initramfs-tools systemd-sysv kali-linux-core kali-desktop-xfce kali-linux-default kali-desktop-live lightdm lightdm-gtk-greeter greybird-gtk-theme fonts-cantarell tor xserver-xorg xserver-xorg-video-all xserver-xorg-input-all xinit dbus-x11 mesa-utils plymouth plymouth-themes xfce4-terminal qterminal open-vm-tools open-vm-tools-desktop firmware-linux firmware-realtek firmware-iwlwifi firmware-atheros firmware-misc-nonfree bluez pipewire pipewire-pulse wireplumber usbutils pciutils network-manager wpasupplicant amass theharvester ffuf sleuthkit foremost binwalk libimage-exiftool-perl suricata snort yara fail2ban auditd openvpn wireguard mtr-tiny iperf3 ethtool net-tools gcc g++ make git nodejs npm sqlite3 vim nano evince file-roller galculator xfce4-screenshooter gparted vlc zenity ufw openssh-server mousepad thunar ristretto wordlists
+chroot "$r" apt-get install -y --no-install-recommends linux-image-amd64 live-boot live-boot-initramfs-tools systemd-sysv kali-linux-core kali-desktop-xfce kali-linux-default kali-desktop-live lightdm lightdm-gtk-greeter greybird-gtk-theme fonts-cantarell tor xserver-xorg xserver-xorg-video-all xserver-xorg-input-all xserver-xorg-input-libinput xserver-xorg-input-evdev x11-xkb-utils kbd console-setup keyboard-configuration onboard xinit dbus-x11 mesa-utils plymouth plymouth-themes xfce4-terminal qterminal open-vm-tools open-vm-tools-desktop firmware-linux firmware-realtek firmware-iwlwifi firmware-atheros firmware-misc-nonfree bluez pipewire pipewire-pulse wireplumber usbutils pciutils network-manager wpasupplicant amass theharvester ffuf sleuthkit foremost binwalk libimage-exiftool-perl suricata snort yara fail2ban auditd openvpn wireguard mtr-tiny iperf3 ethtool net-tools gcc g++ make git nodejs npm sqlite3 vim nano evince file-roller galculator xfce4-screenshooter gparted vlc zenity ufw openssh-server mousepad thunar ristretto wordlists
 chroot "$r" apt-get install -y --no-install-recommends google-chrome-stable cloudflared kdeconnect ffmpeg burpsuite wireshark aircrack-ng john hydra sqlmap nikto gobuster metasploit-framework gimp code-oss zsh-syntax-highlighting zsh-autosuggestions figlet
-chroot "$r" useradd -m -s /bin/zsh -G sudo,audio,video,plugdev,netdev nitin || true
+chroot "$r" useradd -m -s /bin/zsh -G sudo,audio,video,plugdev,netdev,input nitin || true
+# Greeter X server must be able to read input devices (VMware PS/2 + USB HID).
+chroot "$r" usermod -aG input,video lightdm || true
 echo 'nitin ALL=(ALL) NOPASSWD: ALL' > "$r/etc/sudoers.d/nitin"
 echo 'nitin:nitin' | chroot "$r" chpasswd
 echo nitinos > "$r/etc/hostname"
@@ -59,6 +61,74 @@ cat > "$r/etc/lightdm/lightdm.conf.d/nitin-os.conf" <<'EOF'
 [Seat:*]
 user-session=xfce
 greeter-hide-users=false
+minimum-vt=7
+greeter-setup-script=/usr/local/bin/nitin-greeter-setup
+display-setup-script=/usr/local/bin/nitin-greeter-setup
+EOF
+# Reset X keyboard mapping/repeat before greeter + session. Fixes dead
+# keyboard at login when Plymouth/VT switch leaves X keyboard state broken
+# (mouse worked, typing did not — seen in VMware, QEMU timing hid it).
+cat > "$r/usr/local/bin/nitin-greeter-setup" <<'EOF'
+#!/bin/sh
+export DISPLAY="${DISPLAY:-:0}"
+setxkbmap -layout us -option '' 2>/dev/null || true
+xset r on 2>/dev/null || true
+xset s off -dpms 2>/dev/null || true
+exit 0
+EOF
+chmod 755 "$r/usr/local/bin/nitin-greeter-setup"
+# Explicit X input classes: libinput for every keyboard (PS/2 atkbd and
+# USB HID both appear as evdev), US layout, repeat on.
+mkdir -p "$r/etc/X11/xorg.conf.d"
+cat > "$r/etc/X11/xorg.conf.d/10-nitin-input.conf" <<'EOF'
+Section "InputClass"
+    Identifier "Nitin keyboard"
+    MatchIsKeyboard "on"
+    Driver "libinput"
+    Option "XkbLayout" "us"
+    Option "XkbModel" "pc105"
+EndSection
+Section "InputClass"
+    Identifier "Nitin pointer"
+    MatchIsPointer "on"
+    Driver "libinput"
+EndSection
+Section "ServerFlags"
+    Option "AutoAddDevices" "true"
+    Option "AutoEnableDevices" "true"
+EndSection
+EOF
+cat > "$r/etc/default/keyboard" <<'EOF'
+XKBMODEL="pc105"
+XKBLAYOUT="us"
+XKBVARIANT=""
+XKBOPTIONS=""
+BACKSPACE="guess"
+EOF
+# Keyboard drivers must be in initramfs, not loaded late by udev coldplug:
+# VMware presents PS/2 (i8042/atkbd) and USB HID; QEMU test passed without
+# this, VMware login keyboard was dead.
+mkdir -p "$r/etc/initramfs-tools"
+cat >> "$r/etc/initramfs-tools/modules" <<'EOF'
+i8042
+atkbd
+libps2
+serio
+usbhid
+hid_generic
+hid
+xhci_pci
+ehci_pci
+ohci_pci
+uhci_hcd
+EOF
+sed -i 's/^MODULES=.*/MODULES=most/' "$r/etc/initramfs-tools/initramfs.conf" 2>/dev/null || true
+grep -q '^MODULES=' "$r/etc/initramfs-tools/initramfs.conf" || echo 'MODULES=most' >> "$r/etc/initramfs-tools/initramfs.conf"
+# Installed systems get the same keyboard/boot params via GRUB drop-in.
+mkdir -p "$r/etc/default/grub.d"
+cat > "$r/etc/default/grub.d/99-nitin.cfg" <<'EOF'
+GRUB_CMDLINE_LINUX_DEFAULT="quiet splash loglevel=3 systemd.show_status=false console=tty0 i8042.reset i8042.nomux i8042.nopnp i8042.dumbkbd"
+GRUB_TIMEOUT=1
 EOF
 cat > "$r/home/nitin/.zshrc" <<'ZSHRC'
 autoload -U colors && colors
@@ -286,7 +356,7 @@ default-user-image=/usr/share/backgrounds/nitin-os-logo.png
 position=50%,center 50%,center
 indicators=~host;~spacer;~session;~layout;~a11y;~clock;~power;
 clock-format=%d %b, %H:%M
-screensaver-timeout=60
+screensaver-timeout=0
 EOF
 cp "$r/etc/lightdm/lightdm-gtk-greeter.conf" "$r/etc/lightdm/lightdm-gtk-greeter.conf.d/99-nitin.conf"
 # Avatar at every source: .face (user/skel/root) + AccountsService.
@@ -346,6 +416,15 @@ ignore-auto-dns=false
 EOF
 chmod 600 "$r/etc/NetworkManager/system-connections/nitin-wired.nmconnection"
 chroot "$r" systemctl enable lightdm NetworkManager bluetooth nitin-smoke || true
+chroot "$r" systemctl enable open-vm-tools.service || true
+chroot "$r" systemctl enable vmtoolsd.service || true
+# Fast boot: heavy security/network daemons must not delay login. They stay
+# installed and startable on demand (nitin-siem / systemctl start), just not
+# at boot. Snort/Suricata/Tor at boot cost most of the ~1 minute to login.
+for svc in snort suricata tor fail2ban auditd ssh openssh-server ModemManager cups avahi-daemon cloudflared kdeconnect; do
+  chroot "$r" systemctl disable "$svc" 2>/dev/null || true
+done
+chroot "$r" systemctl mask systemd-udev-settle.service plymouth-quit-wait.service apt-daily.service apt-daily-upgrade.service apt-daily.timer apt-daily-upgrade.timer man-db.timer e2scrub_reap.service || true
 chroot "$r" systemctl set-default graphical.target || true
 ln -sf /lib/systemd/system/lightdm.service "$r/etc/systemd/system/display-manager.service"
 mkdir -p "$r/usr/share/plymouth/themes/nitin-os"
@@ -398,20 +477,29 @@ grep -q '^nameserver ' "$r/etc/resolv.conf"
 grep -q '^rc-manager=file' "$r/etc/NetworkManager/conf.d/99-nitin.conf"
 grep -q '^managed=true' "$r/etc/NetworkManager/conf.d/99-nitin.conf"
 test -f "$r/var/lib/AccountsService/icons/nitin"
-mksquashfs "$r" iso/live/filesystem.squashfs -comp xz -b 1M -noappend -no-progress
+# Keyboard asserts: fail build rather than ship dead VMware login keyboard.
+test -f "$r/usr/lib/xorg/modules/input/libinput_drv.so"
+test -f "$r/usr/lib/xorg/modules/input/evdev_drv.so"
+test -x "$r/usr/local/bin/nitin-greeter-setup"
+grep -q '^greeter-setup-script=' "$r/etc/lightdm/lightdm.conf.d/nitin-os.conf"
+grep -qx 'atkbd' "$r/etc/initramfs-tools/modules"
+grep -qx 'usbhid' "$r/etc/initramfs-tools/modules"
+chroot "$r" dpkg -s xserver-xorg-input-libinput open-vm-tools onboard >/dev/null
+# zstd decompresses far faster than xz in a VM = faster power-on to login.
+mksquashfs "$r" iso/live/filesystem.squashfs -comp zstd -Xcompression-level 19 -b 1M -noappend -no-progress
 python3 generate-wallpaper.py iso/boot/grub/background.png
 cat > iso/boot/grub/grub.cfg <<'GRUB'
 insmod png
 background_image /boot/grub/background.png
 set menu_color_normal=white/black
 set menu_color_highlight=black/cyan
-set timeout=3
+set timeout=1
 menuentry "Nitin OS - Live" {
-  linux /live/vmlinuz boot=live components hostname=nitinos username=nitin quiet splash loglevel=3 systemd.show_status=false rd.udev.log_level=3 vt.global_cursor_default=0 plymouth.ignore-serial-consoles
+  linux /live/vmlinuz boot=live components hostname=nitinos username=nitin quiet splash loglevel=3 systemd.show_status=false rd.udev.log_level=3 vt.global_cursor_default=0 plymouth.ignore-serial-consoles console=tty0 i8042.reset i8042.nomux i8042.nopnp i8042.dumbkbd
   initrd /live/initrd
 }
 menuentry "Nitin OS - Live (safe graphics)" {
-  linux /live/vmlinuz boot=live components hostname=nitinos username=nitin nomodeset console=tty0
+  linux /live/vmlinuz boot=live components hostname=nitinos username=nitin nomodeset console=tty0 i8042.reset i8042.nomux i8042.nopnp i8042.dumbkbd
   initrd /live/initrd
 }
 GRUB

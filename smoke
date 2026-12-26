@@ -49,6 +49,15 @@ hash=$(getent shadow nitin | cut -d: -f2)
 test "$(perl -e 'print crypt($ARGV[0], $ARGV[1])' nitin "$hash")" = "$hash" 
 echo NITIN_PASSWORD_OK
 ls /dev/input/event* >/dev/null
+# Keyboard must be a real input device, X drivers present, boot timed.
+grep -qi keyboard /proc/bus/input/devices
+test -f /usr/lib/xorg/modules/input/libinput_drv.so
+test -f /usr/lib/xorg/modules/input/evdev_drv.so
+test -x /usr/local/bin/nitin-greeter-setup
+grep -q i8042 /proc/cmdline
+systemd-analyze time || true
+systemd-analyze blame --no-pager 2>/dev/null | head -15 || true
+cat /proc/bus/input/devices | grep -i '^N: Name' || true
 test -f /etc/lightdm/lightdm-gtk-greeter.conf.d/99-nitin.conf
 grep -q nitin-os.png /etc/lightdm/lightdm-gtk-greeter.conf.d/99-nitin.conf
 command -v vmware-toolbox-cmd >/dev/null || command -v vmtoolsd >/dev/null
