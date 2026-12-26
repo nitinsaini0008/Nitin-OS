@@ -5,6 +5,12 @@ if command -v systemctl >/dev/null 2>&1; then
   sudo systemctl restart NetworkManager 2>/dev/null || echo "NetworkManager restart skipped (not running?)."
 fi
 sudo resolvectl flush-caches 2>/dev/null || true
+# DNS repair: empty resolv.conf = internet dead even with IP/gateway OK.
+if ! grep -q '^nameserver ' /etc/resolv.conf 2>/dev/null; then
+  echo "DNS missing, fixing..."
+  printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' | sudo tee /etc/resolv.conf >/dev/null
+fi
+cat /etc/resolv.conf
 sleep 2
 ip -br addr 2>/dev/null || hostname -I
 gateway="$(ip route 2>/dev/null | awk '/default/ {print $3; exit}')"

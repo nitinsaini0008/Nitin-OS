@@ -71,9 +71,12 @@ setopt HIST_IGNORE_DUPS SHARE_HISTORY
 alias ll='ls -la --color=auto'
 alias ls='ls --color=auto'
 alias grep='grep --color=auto'
+autoload -Uz compinit && compinit
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
 typeset -A ZSH_HIGHLIGHT_STYLES
-ZSH_HIGHLIGHT_STYLES[path]='none'
-ZSH_HIGHLIGHT_STYLES[path_prefix]='none'
+ZSH_HIGHLIGHT_STYLES[path]='fg=cyan,bold'
+ZSH_HIGHLIGHT_STYLES[path_prefix]='fg=cyan,bold'
 ZSH_HIGHLIGHT_STYLES[default]='none'
 source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh 2>/dev/null
 source /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh 2>/dev/null
@@ -305,8 +308,27 @@ EOF
 if [ -f "$r/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml" ]; then
   sed -i 's|/usr/share/backgrounds/kali-16x9/default|/usr/share/backgrounds/nitin-os.png|g; s|/usr/share/backgrounds/kali/[^"<]*|/usr/share/backgrounds/nitin-os.png|g' "$r/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml"
 fi
-# Scrub Docker build-host resolver leak; NM populates resolv.conf on DHCP.
-rm -f "$r/etc/resolv.conf"; : > "$r/etc/resolv.conf"
+# Internet/DNS must work on first boot (VMware/QEMU NAT, cable, WiFi).
+# Root cause of dead DNS: resolv.conf was left EMPTY and nothing was
+# guaranteed to fill it (Kali NM defaults + ifupdown unmanaged). Fix all
+# layers: NM explicitly manages DNS into /etc/resolv.conf (rc-manager=file),
+# ifupdown interfaces are NM-managed, no competing ifupdown eth config,
+# and resolv.conf is seeded with public DNS as fallback until DHCP DNS
+# replaces it. No build-host resolver leak.
+rm -f "$r/etc/resolv.conf"
+printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' > "$r/etc/resolv.conf"
+chmod 644 "$r/etc/resolv.conf"
+mkdir -p "$r/etc/NetworkManager/conf.d"
+cat > "$r/etc/NetworkManager/conf.d/99-nitin.conf" <<'EOF'
+[main]
+dns=default
+rc-manager=file
+[ifupdown]
+managed=true
+[device]
+wifi.scan-rand-mac-address=no
+EOF
+printf 'auto lo\niface lo inet loopback\n' > "$r/etc/network/interfaces"
 install -d -m 700 "$r/etc/NetworkManager/system-connections"
 cat > "$r/etc/NetworkManager/system-connections/nitin-wired.nmconnection" <<'EOF'
 [connection]
@@ -316,8 +338,11 @@ autoconnect=true
 [ethernet]
 [ipv4]
 method=auto
+ignore-auto-dns=false
+dns=1.1.1.1;8.8.8.8;
 [ipv6]
 method=auto
+ignore-auto-dns=false
 EOF
 chmod 600 "$r/etc/NetworkManager/system-connections/nitin-wired.nmconnection"
 chroot "$r" systemctl enable lightdm NetworkManager bluetooth nitin-smoke || true
@@ -369,6 +394,9 @@ test -d "$r/usr/share/themes/Greybird-dark"
 grep -q '^background=/usr/share/backgrounds/nitin-os.png' "$r/etc/lightdm/lightdm-gtk-greeter.conf"
 ! grep -qi 'kali' "$r/etc/lightdm/lightdm-gtk-greeter.conf"
 ! grep -q 'us-west-2' "$r/etc/resolv.conf"
+grep -q '^nameserver ' "$r/etc/resolv.conf"
+grep -q '^rc-manager=file' "$r/etc/NetworkManager/conf.d/99-nitin.conf"
+grep -q '^managed=true' "$r/etc/NetworkManager/conf.d/99-nitin.conf"
 test -f "$r/var/lib/AccountsService/icons/nitin"
 mksquashfs "$r" iso/live/filesystem.squashfs -comp xz -b 1M -noappend -no-progress
 python3 generate-wallpaper.py iso/boot/grub/background.png
