@@ -63,4 +63,5 @@ nitin-reboot            (restart the system)
 nitin-shutdown          (shut down the system)
 nitin-control-center    (open Nitin Control Center)
 nitin-version           (show Nitin OS version)
+Wordlist (WiFi cracking): /usr/share/wordlists/rockyou.txt
 EOF

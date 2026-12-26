@@ -26,7 +26,7 @@ curl -fsSL https://pkg.cloudflare.com/cloudflare-main.gpg -o "$r/usr/share/keyri
 echo 'deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main' > "$r/etc/apt/sources.list.d/cloudflared.list"
 chroot "$r" apt-get update
 # Real Kali defaults: core, Xfce desktop, default tools, live system.
-chroot "$r" apt-get install -y --no-install-recommends linux-image-amd64 live-boot live-boot-initramfs-tools systemd-sysv kali-linux-core kali-desktop-xfce kali-linux-default kali-desktop-live lightdm lightdm-gtk-greeter greybird-gtk-theme fonts-cantarell tor xserver-xorg xserver-xorg-video-all xserver-xorg-input-all xinit dbus-x11 mesa-utils plymouth plymouth-themes xfce4-terminal qterminal open-vm-tools open-vm-tools-desktop firmware-linux firmware-realtek firmware-iwlwifi firmware-atheros firmware-misc-nonfree bluez pipewire pipewire-pulse wireplumber usbutils pciutils network-manager wpasupplicant amass theharvester ffuf sleuthkit foremost binwalk libimage-exiftool-perl suricata snort yara fail2ban auditd openvpn wireguard mtr-tiny iperf3 ethtool net-tools gcc g++ make git nodejs npm sqlite3 vim nano evince file-roller galculator xfce4-screenshooter gparted vlc zenity ufw openssh-server mousepad thunar ristretto
+chroot "$r" apt-get install -y --no-install-recommends linux-image-amd64 live-boot live-boot-initramfs-tools systemd-sysv kali-linux-core kali-desktop-xfce kali-linux-default kali-desktop-live lightdm lightdm-gtk-greeter greybird-gtk-theme fonts-cantarell tor xserver-xorg xserver-xorg-video-all xserver-xorg-input-all xinit dbus-x11 mesa-utils plymouth plymouth-themes xfce4-terminal qterminal open-vm-tools open-vm-tools-desktop firmware-linux firmware-realtek firmware-iwlwifi firmware-atheros firmware-misc-nonfree bluez pipewire pipewire-pulse wireplumber usbutils pciutils network-manager wpasupplicant amass theharvester ffuf sleuthkit foremost binwalk libimage-exiftool-perl suricata snort yara fail2ban auditd openvpn wireguard mtr-tiny iperf3 ethtool net-tools gcc g++ make git nodejs npm sqlite3 vim nano evince file-roller galculator xfce4-screenshooter gparted vlc zenity ufw openssh-server mousepad thunar ristretto wordlists
 chroot "$r" apt-get install -y --no-install-recommends google-chrome-stable cloudflared kdeconnect ffmpeg burpsuite wireshark gimp code-oss zsh-syntax-highlighting zsh-autosuggestions figlet
 chroot "$r" useradd -m -s /bin/zsh -G sudo,audio,video,plugdev,netdev nitin || true
 echo 'nitin ALL=(ALL) NOPASSWD: ALL' > "$r/etc/sudoers.d/nitin"
@@ -184,6 +184,14 @@ Exec=code-oss
 Icon=code-oss
 Terminal=false
 EOF
+cat > "$r/home/nitin/Desktop/muse.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Muse
+Exec=google-chrome-stable --no-sandbox --app=https://muse.ai
+Icon=google-chrome
+Terminal=false
+EOF
 mkdir -p "$r/etc/skel/Desktop" && cp "$r/home/nitin/Desktop/"*.desktop "$r/etc/skel/Desktop/"
 chmod +x "$r/home/nitin/Desktop/"*.desktop "$r/etc/skel/Desktop/"*.desktop
 # No getty on tty1: LightDM owns the graphical login. A competing autologin
@@ -297,6 +305,9 @@ kernel="$(ls -t "$r"/boot/vmlinuz-* | head -1)"
 version="${kernel##*/vmlinuz-}"
 cp "$kernel" iso/live/vmlinuz
 cp "$r/boot/initrd.img-$version" iso/live/initrd
+# WiFi cracking wordlist: real rockyou (lakhon passwords), ready to use.
+if [ -f "$r/usr/share/wordlists/rockyou.txt.gz" ] && [ ! -f "$r/usr/share/wordlists/rockyou.txt" ]; then chroot "$r" gzip -dk /usr/share/wordlists/rockyou.txt.gz || true; fi
+test -s "$r/usr/share/wordlists/rockyou.txt"
 # Branding asserts: fail the build rather than ship Kali login again.
 test -d "$r/usr/share/themes/Greybird-dark"
 grep -q '^background=/usr/share/backgrounds/nitin-os.png' "$r/etc/lightdm/lightdm-gtk-greeter.conf"
