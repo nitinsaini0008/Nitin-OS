@@ -232,6 +232,22 @@ Exec=xfce4-terminal -e "bash -c 'nitin-scan; exec zsh'"
 Icon=nmap
 Terminal=false
 EOF
+cat > "$r/home/nitin/Desktop/report.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Report Maker
+Exec=xfce4-terminal -e nitin-report
+Icon=document-new
+Terminal=false
+EOF
+cat > "$r/home/nitin/Desktop/siem.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Nitin SIEM
+Exec=xfce4-terminal -e "bash -c 'nitin-siem; exec zsh'"
+Icon=utilities-system-monitor
+Terminal=false
+EOF
 mkdir -p "$r/etc/skel/Desktop" && cp "$r/home/nitin/Desktop/"*.desktop "$r/etc/skel/Desktop/"
 chmod +x "$r/home/nitin/Desktop/"*.desktop "$r/etc/skel/Desktop/"*.desktop
 # No getty on tty1: LightDM owns the graphical login. A competing autologin

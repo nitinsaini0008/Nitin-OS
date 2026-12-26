@@ -1,0 +1,7 @@
+#!/bin/bash
+if [ "${1:-}" = "--help" ]; then echo "nitin-siem  (SIEM log check - failed logins, errors, IDS alerts)"; exit 0; fi
+echo "=== Nitin SIEM ==="
+echo "-- Failed logins --"; journalctl --no-pager -n 500 2>/dev/null | grep -iE 'failed password|authentication failure' | tail -20 || echo "none / journal access nahi"
+echo "-- System errors --"; journalctl --no-pager -p err -n 20 2>/dev/null || true
+echo "-- IDS (Suricata/Snort) --"; ls /var/log/suricata/fast.log /var/log/snort/alert 2>/dev/null && tail -20 /var/log/suricata/fast.log /var/log/snort/alert 2>/dev/null || echo "IDS log abhi nahi - suricata/snort installed hai"
+echo "-- Listening ports --"; ss -tulpn 2>/dev/null | head -20

@@ -1,0 +1,16 @@
+#!/bin/bash
+if [ "${1:-}" = "--help" ]; then echo "nitin-report  (make a professional security report from your data)"; exit 0; fi
+echo "Nitin OS Report Maker"
+read -p "Report title: " title; read -p "Your name: " name; read -p "Target / system: " target
+echo "Findings likho, khatam karne ke liye khali line par Ctrl+D:"
+findings=$(cat)
+out="$HOME/nitin-report-$(date +%Y%m%d-%H%M%S).html"
+python3 - "$out" "$title" "$name" "$target" "$findings" << 'PY'
+import sys,html,datetime
+out,title,name,target,findings=sys.argv[1:6]
+rows=''.join(f'<li>{html.escape(l)}</li>' for l in findings.splitlines() if l.strip())
+open(out,'w').write(f"""<!doctype html><html><head><meta charset=utf-8><title>{html.escape(title)}</title><style>body{{font-family:Arial;margin:40px;color:#111}}h1{{color:#0891b2}}.box{{background:#f0f9ff;padding:16px;border-radius:10px}}</style></head><body><h1>{html.escape(title)}</h1><div class=box><p><b>By:</b> {html.escape(name)}</p><p><b>Target:</b> {html.escape(target)}</p><p><b>Date:</b> {datetime.date.today()}</p><p><b>OS:</b> Nitin OS 1.0</p></div><h2>Findings</h2><ul>{rows}</ul><h2>Conclusion</h2><p>Report generated with Nitin OS Report Maker.</p></body></html>""")
+print(out)
+PY
+echo "Report ban gayi: $out"
+command -v xdg-open >/dev/null && xdg-open "$out" >/dev/null 2>&1 || true
