@@ -27,7 +27,7 @@ echo 'deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudf
 chroot "$r" apt-get update
 # Real Kali defaults: core, Xfce desktop, default tools, live system.
 chroot "$r" apt-get install -y --no-install-recommends linux-image-amd64 live-boot live-boot-initramfs-tools systemd-sysv kali-linux-core kali-desktop-xfce kali-linux-default kali-desktop-live lightdm lightdm-gtk-greeter greybird-gtk-theme fonts-cantarell tor xserver-xorg xserver-xorg-video-all xserver-xorg-input-all xinit dbus-x11 mesa-utils plymouth plymouth-themes xfce4-terminal qterminal open-vm-tools open-vm-tools-desktop firmware-linux firmware-realtek firmware-iwlwifi firmware-atheros firmware-misc-nonfree bluez pipewire pipewire-pulse wireplumber usbutils pciutils network-manager wpasupplicant amass theharvester ffuf sleuthkit foremost binwalk libimage-exiftool-perl suricata snort yara fail2ban auditd openvpn wireguard mtr-tiny iperf3 ethtool net-tools gcc g++ make git nodejs npm sqlite3 vim nano evince file-roller galculator xfce4-screenshooter gparted vlc zenity ufw openssh-server mousepad thunar ristretto wordlists
-chroot "$r" apt-get install -y --no-install-recommends google-chrome-stable cloudflared kdeconnect ffmpeg burpsuite wireshark gimp code-oss zsh-syntax-highlighting zsh-autosuggestions figlet
+chroot "$r" apt-get install -y --no-install-recommends google-chrome-stable cloudflared kdeconnect ffmpeg burpsuite wireshark aircrack-ng john hydra sqlmap nikto gobuster metasploit-framework gimp code-oss zsh-syntax-highlighting zsh-autosuggestions figlet
 chroot "$r" useradd -m -s /bin/zsh -G sudo,audio,video,plugdev,netdev nitin || true
 echo 'nitin ALL=(ALL) NOPASSWD: ALL' > "$r/etc/sudoers.d/nitin"
 echo 'nitin:nitin' | chroot "$r" chpasswd
@@ -190,6 +190,46 @@ Type=Application
 Name=Muse
 Exec=google-chrome-stable --no-sandbox --app=https://muse.ai
 Icon=google-chrome
+Terminal=false
+EOF
+cat > "$r/home/nitin/Desktop/burp.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Burp Suite
+Exec=burpsuite
+Icon=burpsuite
+Terminal=false
+EOF
+cat > "$r/home/nitin/Desktop/wireshark.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Wireshark
+Exec=wireshark
+Icon=wireshark
+Terminal=false
+EOF
+cat > "$r/home/nitin/Desktop/metasploit.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Metasploit
+Exec=xfce4-terminal -e msfconsole
+Icon=metasploit-framework
+Terminal=false
+EOF
+cat > "$r/home/nitin/Desktop/aircrack.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Aircrack-ng
+Exec=xfce4-terminal -e "bash -c 'aircrack-ng --help; exec zsh'"
+Icon=aircrack-ng
+Terminal=false
+EOF
+cat > "$r/home/nitin/Desktop/nmap.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Nmap Scan
+Exec=xfce4-terminal -e "bash -c 'nitin-scan; exec zsh'"
+Icon=nmap
 Terminal=false
 EOF
 mkdir -p "$r/etc/skel/Desktop" && cp "$r/home/nitin/Desktop/"*.desktop "$r/etc/skel/Desktop/"
