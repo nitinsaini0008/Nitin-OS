@@ -30,7 +30,7 @@ chroot "$r" apt-get install -y --no-install-recommends linux-image-amd64 live-bo
 chroot "$r" apt-get install -y --no-install-recommends google-chrome-stable cloudflared kdeconnect ffmpeg burpsuite wireshark aircrack-ng john hydra sqlmap nikto gobuster metasploit-framework gimp code-oss zsh-syntax-highlighting zsh-autosuggestions figlet
 # Bigger, fuller system (user asked 5-6 GB class ISO, more content):
 # full Kali large toolset + SecLists + ExploitDB, all inbuilt, no git clone.
-chroot "$r" apt-get install -y --no-install-recommends kali-linux-large seclists exploitdb
+chroot "$r" apt-get install -y --no-install-recommends kali-linux-large seclists
 chroot "$r" useradd -m -s /bin/zsh -G sudo,audio,video,plugdev,netdev,input nitin || true
 # Greeter X server must be able to read input devices (VMware PS/2 + USB HID).
 chroot "$r" usermod -aG input,video lightdm || true
@@ -496,7 +496,7 @@ grep -qx 'usbhid' "$r/etc/initramfs-tools/modules"
 chroot "$r" dpkg -s xserver-xorg-input-libinput open-vm-tools onboard >/dev/null
 # Light zstd compression: bigger ISO, much faster decompress in a VM =
 # faster power-on to login (user asked less compression, more content).
-mksquashfs "$r" iso/live/filesystem.squashfs -comp zstd -Xcompression-level 3 -b 1M -noappend -no-progress
+mksquashfs "$r" iso/live/filesystem.squashfs -comp zstd -Xcompression-level 15 -b 1M -noappend -no-progress
 ls -lh iso/live/filesystem.squashfs
 # Free the rootfs before ISO creation: CI disk is limited with the large toolset.
 rm -rf "$r"
