@@ -12,28 +12,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download tested ISO artifact (run 93)
+      - name: Download tested ISO artifact (run 105)
         uses: actions/download-artifact@v4
         with:
           name: Nitin-OS
           path: dist
-          run-id: 51960532793
+          run-id: 52074016784
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Verify checksums
         working-directory: dist
         run: |
           ls -lh
-          grep -E 'part00[0-2]' SHA256SUMS-ISO | sha256sum -c -
+          grep -E 'part00[0-3]' SHA256SUMS-ISO | sha256sum -c -
       - name: Create release v1.0
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           cd dist
           if gh release view v1.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload v1.0 --repo "$GITHUB_REPOSITORY" --clobber Nitin-OS.iso.part000 Nitin-OS.iso.part001 Nitin-OS.iso.part002 Merge.bat SHA256SUMS-ISO
+            gh release upload v1.0 --repo "$GITHUB_REPOSITORY" --clobber Nitin-OS.iso.part000 Nitin-OS.iso.part001 Nitin-OS.iso.part002 Nitin-OS.iso.part003 Merge.bat SHA256SUMS-ISO install.sh nitin-os.tar.gz
             gh release edit v1.0 --repo "$GITHUB_REPOSITORY" --title "Nitin OS 1.0" --notes-file ../RELEASE-v1.0.md --latest
           else
-            gh release create v1.0 --repo "$GITHUB_REPOSITORY" --target 8fdcc0d4477ece21b754dc03dcb31c41e2035bfc --title "Nitin OS 1.0" --notes-file ../RELEASE-v1.0.md --latest Nitin-OS.iso.part000 Nitin-OS.iso.part001 Nitin-OS.iso.part002 Merge.bat SHA256SUMS-ISO
+            gh release create v1.0 --repo "$GITHUB_REPOSITORY" --target 8fdcc0d4477ece21b754dc03dcb31c41e2035bfc --title "Nitin OS 1.0" --notes-file ../RELEASE-v1.0.md --latest Nitin-OS.iso.part000 Nitin-OS.iso.part001 Nitin-OS.iso.part002 Nitin-OS.iso.part003 Merge.bat SHA256SUMS-ISO install.sh nitin-os.tar.gz
           fi
       - name: Delete old v78 release
         env:
