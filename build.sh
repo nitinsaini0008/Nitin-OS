@@ -1,5 +1,6 @@
 #!/bin/bash
 set -euo pipefail
+trap 'echo "::error::build failed at line $LINENO"; df -h / /tmp 2>/dev/null; du -sh /tmp/rootfs iso Nitin-OS.iso 2>/dev/null; true' ERR
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get install -y curl ca-certificates gnupg debootstrap squashfs-tools grub-pc-bin grub-efi-amd64-bin grub-common mtools xorriso dosfstools sudo file python3-pil fonts-dejavu
@@ -27,10 +28,16 @@ echo 'deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudf
 chroot "$r" apt-get update
 # Real Kali defaults: core, Xfce desktop, default tools, live system.
 chroot "$r" apt-get install -y --no-install-recommends linux-image-amd64 live-boot live-boot-initramfs-tools systemd-sysv kali-linux-core kali-desktop-xfce kali-linux-default kali-desktop-live lightdm lightdm-gtk-greeter greybird-gtk-theme fonts-cantarell tor xserver-xorg xserver-xorg-video-all xserver-xorg-input-all xserver-xorg-input-libinput xserver-xorg-input-evdev x11-xkb-utils kbd console-setup keyboard-configuration onboard xinit dbus-x11 mesa-utils plymouth plymouth-themes xfce4-terminal qterminal open-vm-tools open-vm-tools-desktop firmware-linux firmware-realtek firmware-iwlwifi firmware-atheros firmware-misc-nonfree bluez pipewire pipewire-pulse wireplumber usbutils pciutils network-manager wpasupplicant amass theharvester ffuf sleuthkit foremost binwalk libimage-exiftool-perl suricata snort yara fail2ban auditd openvpn wireguard mtr-tiny iperf3 ethtool net-tools gcc g++ make git nodejs npm sqlite3 vim nano evince file-roller galculator xfce4-screenshooter gparted vlc zenity ufw openssh-server mousepad thunar ristretto wordlists
+chroot "$r" apt-get clean
 chroot "$r" apt-get install -y --no-install-recommends google-chrome-stable cloudflared kdeconnect ffmpeg burpsuite wireshark aircrack-ng john hydra sqlmap nikto gobuster metasploit-framework gimp code-oss zsh-syntax-highlighting zsh-autosuggestions figlet
 # Bigger, fuller system (user asked 5-6 GB class ISO, more content):
 # full Kali large toolset + SecLists + ExploitDB, all inbuilt, no git clone.
+chroot "$r" apt-get clean
+df -h / /tmp 2>/dev/null || true
 chroot "$r" apt-get install -y --no-install-recommends kali-linux-large seclists
+chroot "$r" apt-get clean
+df -h / /tmp 2>/dev/null || true
+du -sh "$r" 2>/dev/null || true
 chroot "$r" useradd -m -s /bin/zsh -G sudo,audio,video,plugdev,netdev,input nitin || true
 # Greeter X server must be able to read input devices (VMware PS/2 + USB HID).
 chroot "$r" usermod -aG input,video lightdm || true
