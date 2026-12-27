@@ -459,7 +459,13 @@ EOF
 chroot "$r" plymouth-set-default-theme nitin-os || true
 chroot "$r" update-initramfs -u -k all
 chroot "$r" apt-get clean
-rm -rf "$r/var/lib/apt/lists/"*
+rm -rf "$r/var/lib/apt/lists/"* "$r/var/cache/apt/"*.bin
+# Trim bulk that does not affect tools: docs, man pages, non-English locales.
+# Keeps the bigger ISO buildable within CI disk limits.
+rm -rf "$r/usr/share/doc" "$r/usr/share/man" "$r/usr/share/info" "$r/usr/share/gtk-doc"
+find "$r/usr/share/locale" -mindepth 1 -maxdepth 1 ! -name 'en*' ! -name 'locale.alias' -exec rm -rf {} + 2>/dev/null || true
+df -h / /tmp 2>/dev/null || true
+du -sh "$r" 2>/dev/null || true
 umount "$r"/{proc,dev,sys}
 rm "$r/usr/sbin/policy-rc.d"
 truncate -s0 "$r/etc/machine-id"
@@ -491,6 +497,9 @@ chroot "$r" dpkg -s xserver-xorg-input-libinput open-vm-tools onboard >/dev/null
 # Light zstd compression: bigger ISO, much faster decompress in a VM =
 # faster power-on to login (user asked less compression, more content).
 mksquashfs "$r" iso/live/filesystem.squashfs -comp zstd -Xcompression-level 3 -b 1M -noappend -no-progress
+ls -lh iso/live/filesystem.squashfs
+# Free the rootfs before ISO creation: CI disk is limited with the large toolset.
+rm -rf "$r"
 python3 generate-wallpaper.py iso/boot/grub/background.png
 cat > iso/boot/grub/grub.cfg <<'GRUB'
 insmod png
@@ -509,3 +518,4 @@ menuentry "Nitin OS - Live (safe graphics)" {
 GRUB
 grub-mkrescue -o Nitin-OS.iso iso
 ls -lh Nitin-OS.iso
+df -h / /tmp 2>/dev/null || true
