@@ -523,6 +523,7 @@ menuentry "Nitin OS - Live (safe graphics)" {
   initrd /live/initrd
 }
 GRUB
-grub-mkrescue -o Nitin-OS.iso iso
+echo "::notice::squashfs bytes $(stat -c%s iso/live/filesystem.squashfs) disk free $(df -B1 --output=avail / | tail -1)"
+grub-mkrescue -o Nitin-OS.iso iso -- -iso-level 3
 ls -lh Nitin-OS.iso
 df -h / /tmp 2>/dev/null || true
